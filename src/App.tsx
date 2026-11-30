@@ -1,11 +1,21 @@
 import { CircleAlert, SearchX } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import { applyTheme, loadCabinetAppearance, mergeAppearance, shaderStops, withBranding, type Appearance } from "./lib/appearance";
+import {
+  applyAppearance,
+  fetchCabinetAppearance,
+  mergeAppearance,
+  rememberedCabinetAppearance,
+  sanitize,
+  shaderStops,
+  withBranding,
+  type Appearance,
+} from "./lib/appearance";
 import { detectPlatform } from "./lib/guide";
 import { initialLang, LangContext, saveLang, translator } from "./lib/i18n";
 import type { AppConfig, Extras, PlatformKey, Subscription } from "./lib/panel";
 import { Home } from "./screens/Home";
+import { Header } from "./screens/parts";
 import { Wizard } from "./screens/Wizard";
 import { HeroArt } from "./ui/kit";
 import { ShaderBackground } from "./ui/ShaderBackground";
@@ -26,6 +36,9 @@ function Centered({ icon, title, hint }: { icon: typeof SearchX; title: string; 
   );
 }
 
+// an error screen before the panel's config arrived still carries the shop's name and logo
+const bareConfig = (lang: string): AppConfig => ({ locales: [lang], brandingSettings: { title: "" }, svgLibrary: {}, platforms: {} });
+
 export function App({ boot }: { boot: Boot }) {
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [extras, setExtras] = useState<Extras>({});
@@ -45,10 +58,18 @@ export function App({ boot }: { boot: Boot }) {
     );
     void boot.extras.then(async (e) => {
       setExtras(e);
-      const cabinet = e.cabinetUrl ? await loadCabinetAppearance(e.cabinetUrl) : {};
-      const merged = mergeAppearance(e.appearance ?? {}, cabinet);
-      applyTheme(merged.primaryColor);
-      setLook(merged);
+      const own = sanitize(e.appearance);
+      const show = (cabinet: Appearance | null) => {
+        const merged = mergeAppearance(own, cabinet ?? {});
+        applyAppearance(merged);
+        setLook(merged);
+      };
+      if (!e.cabinetUrl) return show(null);
+      // a remembered look shows at once and the fresh one replaces it; a first visit waits for the cabinet (2 s at most)
+      const remembered = rememberedCabinetAppearance();
+      if (remembered) show(remembered);
+      const fresh = await fetchCabinetAppearance(e.cabinetUrl);
+      if (fresh || !remembered) show(fresh);
     });
   }, [boot]);
 
@@ -59,15 +80,24 @@ export function App({ boot }: { boot: Boot }) {
 
   const ctx = useMemo(() => ({ lang, t: translator(lang) }), [lang]);
   const cycleLang = () => {
-    if (!config) return;
+    if (!config?.locales.length) return;
     const next = config.locales[(config.locales.indexOf(lang) + 1) % config.locales.length];
     setLang(next);
     saveLang(next);
   };
 
+  const branded = look && withBranding(config ?? bareConfig(lang), look);
+  const errorScreen = (icon: typeof SearchX, title: string, hint: string) =>
+    branded && (
+      <>
+        <Header config={branded} onLang={cycleLang} />
+        <Centered icon={icon} title={title} hint={hint} />
+      </>
+    );
+
   let body;
-  if (!boot.sub) body = <Centered icon={SearchX} title={ctx.t("notFound")} hint={ctx.t("notFoundHint")} />;
-  else if (failed) body = <Centered icon={CircleAlert} title={ctx.t("subscription")} hint={ctx.t("loadError")} />;
+  if (!boot.sub) body = errorScreen(SearchX, ctx.t("notFound"), ctx.t("notFoundHint"));
+  else if (failed) body = errorScreen(CircleAlert, ctx.t("subscription"), ctx.t("loadError"));
   else if (!config || !look) body = null;
   else if (wizard)
     body = <Wizard key={`${wizard.platform}-${wizard.here}`} config={withBranding(config, look)} sub={boot.sub} {...wizard} onExit={() => setWizard(null)} onLang={cycleLang} />;

@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { pick, readSubscription } from "./panel";
+import { loadExtras, pick, readSubscription } from "./panel";
 
 const encode = (value: unknown) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value))));
 
@@ -22,5 +22,23 @@ describe("pick", () => {
     expect(pick({ en: "Get", ru: "Скачать" }, "ru")).toBe("Скачать");
     expect(pick({ en: "Get", fa: "x" }, "ru")).toBe("Get");
     expect(pick({ fa: "x" }, "ru")).toBe("x");
+  });
+});
+
+describe("loadExtras", () => {
+  const serve = (body: unknown) => vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(body))));
+
+  it("renews in the cabinet unless a link of its own is set", async () => {
+    serve({ cabinetUrl: "https://cabinet.example/" });
+    expect(await loadExtras()).toMatchObject({ cabinetUrl: "https://cabinet.example", renewUrl: "https://cabinet.example/purchase" });
+    serve({ cabinetUrl: "https://cabinet.example", renewUrl: "https://pay.example" });
+    expect((await loadExtras()).renewUrl).toBe("https://pay.example");
+    vi.unstubAllGlobals();
+  });
+
+  it("leaves out a broken link", async () => {
+    serve({ botUrl: "tg:nope", renewUrl: "javascript:alert(1)", cabinetUrl: "nope" });
+    expect(await loadExtras()).toMatchObject({ botUrl: undefined, renewUrl: undefined, cabinetUrl: undefined });
+    vi.unstubAllGlobals();
   });
 });

@@ -1,4 +1,4 @@
-import type { Appearance } from "./appearance";
+import { absoluteUrl, type Appearance } from "./appearance";
 
 // What remnawave/subscription-page hands the page: the subscription in #sbpg's data-panel, and the app config
 // (chosen by the user's external squad) at a fixed route, both from the same origin.
@@ -82,10 +82,21 @@ export async function loadAppConfig(): Promise<AppConfig> {
   return res.json();
 }
 
+/** remnashop.json, its links checked: a broken one is left out, not followed. */
 export async function loadExtras(): Promise<Extras> {
   try {
     const res = await fetch(EXTRAS_ROUTE);
-    return res.ok ? await res.json() : {};
+    if (!res.ok) return {};
+    const raw = await res.json();
+    if (!raw || typeof raw !== "object") return {};
+    const cabinetUrl = absoluteUrl(raw.cabinetUrl)?.replace(/\/+$/, "");
+    return {
+      cabinetUrl,
+      // the cabinet's purchase page unless a link of its own is set
+      renewUrl: absoluteUrl(raw.renewUrl) ?? (cabinetUrl && `${cabinetUrl}/purchase`),
+      botUrl: absoluteUrl(raw.botUrl),
+      appearance: raw.appearance,
+    };
   } catch {
     return {};
   }

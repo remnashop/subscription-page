@@ -168,6 +168,8 @@ const toFloats = (stops: string[]) => new Float32Array(stops.flatMap((hex) => [1
 /** The cabinet's noise-gradient background on one full-viewport canvas, in four colors (base, then three tones); without WebGL2 the page's own colour shows. */
 export function ShaderBackground({ stops }: { stops: string[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // the running loop's uniforms: new colors (a fresh look over a remembered one) apply on the next frame
+  const uniformsRef = useRef<Uniforms | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -212,6 +214,7 @@ export function ShaderBackground({ stops }: { stops: string[] }) {
       return true;
     }
     if (!setup()) return;
+    uniformsRef.current = uniforms;
     canvas.style.opacity = "1";
 
     function renderFrame() {
@@ -307,6 +310,7 @@ export function ShaderBackground({ stops }: { stops: string[] }) {
     }
 
     return () => {
+      uniformsRef.current = null;
       stop();
       window.removeEventListener("blur", stop);
       window.removeEventListener("focus", onActivity);
@@ -320,6 +324,11 @@ export function ShaderBackground({ stops }: { stops: string[] }) {
     // one context per mount: App mounts it once the colors are known
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const key = stops.join();
+  useEffect(() => {
+    if (uniformsRef.current) uniformsRef.current.uStops = toFloats(key.split(","));
+  }, [key]);
 
   return <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 -z-10 h-full w-full opacity-0" />;
 }

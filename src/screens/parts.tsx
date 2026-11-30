@@ -1,10 +1,33 @@
 import { ArrowLeft, Check, Copy, Headphones, Languages, ShieldCheck } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { formatBytes } from "../lib/guide";
 import { useLang } from "../lib/i18n";
 import type { AppConfig, Subscription, UserStatus } from "../lib/panel";
 import { IconButton, useCopy } from "../ui/kit";
+
+/** The first of these images that loads; undefined while trying, null when none does. */
+function useFirstLoaded(urls: string[]): string | null | undefined {
+  const key = urls.join("\n");
+  const [result, setResult] = useState<{ key: string; url: string | null }>();
+  useEffect(() => {
+    let cancelled = false;
+    const tryFrom = (i: number) => {
+      if (cancelled) return;
+      if (i >= urls.length) return setResult({ key, url: null });
+      const img = new Image();
+      img.onload = () => !cancelled && setResult({ key, url: urls[i] });
+      img.onerror = () => tryFrom(i + 1);
+      img.src = urls[i];
+    };
+    tryFrom(0);
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return result?.key === key ? result.url : undefined;
+}
 
 /** A config icon (svgLibrary) painted in the text colour: drawn as a mask, so its markup never runs. */
 export function PanelIcon({ svg, className = "size-5" }: { svg?: string; className?: string }) {
@@ -28,10 +51,9 @@ export function Header({
 }) {
   const { t, lang } = useLang();
   const { brandingSettings: brand } = config;
-  // a logo whose host is down (the cabinet's, remembered from a past visit) gives way to the next, then to the mark
-  const logos = brand.logoUrls ?? (brand.logoUrl ? [brand.logoUrl] : []);
-  const [failed, setFailed] = useState(0);
-  const logo = logos[failed];
+  // loaded before it shows: a logo whose host is down (the cabinet's, remembered from a past visit) gives way to the
+  // next, then to the mark, with no broken image or flicker on the way
+  const logo = useFirstLoaded(brand.logoUrls ?? (brand.logoUrl ? [brand.logoUrl] : []));
   return (
     <header className="flex h-12 items-center gap-3">
       {onBack ? (
@@ -40,14 +62,16 @@ export function Header({
         </IconButton>
       ) : (
         <div className="flex min-w-0 items-center gap-2.5">
-          {logo ? (
-            <img key={logo} src={logo} alt="" onError={() => setFailed((n) => n + 1)} className="size-9 rounded-xl object-contain" />
+          {logo === undefined ? (
+            <span className="size-9 rounded-xl bg-white/[0.04]" />
+          ) : logo ? (
+            <img src={logo} alt="" className="size-9 rounded-xl object-contain" />
           ) : (
             <span className="glass-control flex size-9 items-center justify-center rounded-xl text-primary">
               <ShieldCheck className="size-5" />
             </span>
           )}
-          <span className="truncate text-lg font-bold">{brand.title}</span>
+          {brand.title && <span className="truncate text-lg font-bold">{brand.title}</span>}
         </div>
       )}
       {title && <span className="flex-1 truncate text-lg font-bold">{title}</span>}
