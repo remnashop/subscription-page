@@ -1,6 +1,7 @@
 import { CircleAlert, SearchX } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
+import { applyTheme, loadShopAppearance, mergeAppearance, shaderStops, withBranding, type Appearance } from "./lib/appearance";
 import { detectPlatform } from "./lib/guide";
 import { initialLang, LangContext, saveLang, translator } from "./lib/i18n";
 import type { AppConfig, Extras, PlatformKey, Subscription } from "./lib/panel";
@@ -28,6 +29,7 @@ function Centered({ icon, title, hint }: { icon: typeof SearchX; title: string; 
 export function App({ boot }: { boot: Boot }) {
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [extras, setExtras] = useState<Extras>({});
+  const [look, setLook] = useState<Appearance | null>(null);
   const [failed, setFailed] = useState(false);
   const [lang, setLang] = useState("en");
   const [wizard, setWizard] = useState<{ platform: PlatformKey; here: boolean } | null>(null);
@@ -41,7 +43,13 @@ export function App({ boot }: { boot: Boot }) {
       },
       () => setFailed(true),
     );
-    void boot.extras.then(setExtras);
+    void boot.extras.then(async (e) => {
+      setExtras(e);
+      const shop = e.shopUrl ? await loadShopAppearance(e.shopUrl) : {};
+      const merged = mergeAppearance(e.appearance ?? {}, shop);
+      applyTheme(merged.primaryColor);
+      setLook(merged);
+    });
   }, [boot]);
 
   useEffect(() => {
@@ -60,17 +68,17 @@ export function App({ boot }: { boot: Boot }) {
   let body;
   if (!boot.sub) body = <Centered icon={SearchX} title={ctx.t("notFound")} hint={ctx.t("notFoundHint")} />;
   else if (failed) body = <Centered icon={CircleAlert} title={ctx.t("subscription")} hint={ctx.t("loadError")} />;
-  else if (!config) body = null;
+  else if (!config || !look) body = null;
   else if (wizard)
-    body = <Wizard key={`${wizard.platform}-${wizard.here}`} config={config} sub={boot.sub} {...wizard} onExit={() => setWizard(null)} onLang={cycleLang} />;
+    body = <Wizard key={`${wizard.platform}-${wizard.here}`} config={withBranding(config, look)} sub={boot.sub} {...wizard} onExit={() => setWizard(null)} onLang={cycleLang} />;
   else
     body = (
-      <Home config={config} sub={boot.sub} extras={extras} here={here} onStart={(platform, h) => setWizard({ platform, here: h })} onLang={cycleLang} />
+      <Home config={withBranding(config, look)} sub={boot.sub} extras={extras} here={here} onStart={(platform, h) => setWizard({ platform, here: h })} onLang={cycleLang} />
     );
 
   return (
     <LangContext.Provider value={ctx}>
-      <ShaderBackground />
+      {look && look.shaderEnabled !== false && <ShaderBackground stops={shaderStops(look)} />}
       <div className="relative min-h-dvh">
         <main
           className={`mx-auto flex min-h-dvh w-full flex-col px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] ${

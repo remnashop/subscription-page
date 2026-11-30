@@ -1,3 +1,5 @@
+import type { Appearance } from "./appearance";
+
 // What remnawave/subscription-page hands the page: the subscription in #sbpg's data-panel, and the app config
 // (chosen by the user's external squad) at a fixed route, both from the same origin.
 
@@ -59,6 +61,10 @@ export interface Subscription {
 export interface Extras {
   renewUrl?: string;
   botUrl?: string;
+  // the shop whose web cabinet look to take (its public API, e.g. https://shop.example.com)
+  shopUrl?: string;
+  // set here, it wins over the shop's
+  appearance?: Appearance;
 }
 
 /** The subscription the server rendered into the page; null when the link points at no user. */

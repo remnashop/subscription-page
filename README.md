@@ -31,12 +31,28 @@ Then `docker compose up -d`. Remove the line to go back to the stock page.
 ## Content
 
 - Apps and steps come from the subscription page config in the Remnawave panel; Remnashop writes them there from its connect guide.
-- Title, logo and support link: the config's branding settings.
-- Renew and bot buttons for an expired subscription: `assets/remnashop.json` next to the page (frontend only: in the unzipped folder; image: mount the file to `/opt/app/frontend/assets/remnashop.json`):
+- Title, logo and support link: the config's branding settings, unless the look below names others.
+- Everything else goes in `assets/remnashop.json` next to the page (frontend only: in the unzipped folder; image: mount the file to `/opt/app/frontend/assets/remnashop.json`). Every key is optional:
 
 ```json
-{ "renewUrl": "https://cabinet.example.com/purchase", "botUrl": "https://t.me/your_bot" }
+{
+  "renewUrl": "https://cabinet.example.com/purchase",
+  "botUrl": "https://t.me/your_bot",
+  "shopUrl": "https://shop.example.com",
+  "appearance": {
+    "brandName": "My VPN",
+    "logoUrl": "https://example.com/logo.svg",
+    "primaryColor": "#22d3ee",
+    "shaderEnabled": true,
+    "shaderBase": "#12101a",
+    "shaderTones": ["#172028", null, null]
+  }
+}
 ```
+
+- `renewUrl`, `botUrl`: the buttons on an expired, limited or disabled subscription.
+- `shopUrl`: the shop's API address (its `APP_DOMAIN`). The page takes the web cabinet's look from it (Dashboard → Settings → Appearance → Cabinet): name, logo, accent, shader colors and switch. Add the subscription page's address to the shop's `APP_ORIGINS`, or the browser refuses the request and the page keeps its defaults.
+- `appearance`: the same fields set by hand; each one set here wins over the shop's. A missing shader tone is derived from the base, a missing base from the accent.
 
 ## Develop
 

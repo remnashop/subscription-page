@@ -1,7 +1,5 @@
 import { useEffect, useRef } from "react";
 
-// the web cabinet's background with its default colors: base, then three tones (rgb hex)
-const STOPS = ["#12101a", "#172028", "#142030", "#0f1023"] as const;
 // uTime at wall-clock speed reads as jittery; slows the motion without touching the noise math
 const TIME_SCALE = 0.2;
 
@@ -165,10 +163,10 @@ type Uniforms = {
   uUvDistortionIntensity: number;
 };
 
-const stops = () => new Float32Array(STOPS.flatMap((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)));
+const toFloats = (stops: string[]) => new Float32Array(stops.flatMap((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)));
 
-/** The cabinet's noise-gradient background on one full-viewport canvas; without WebGL2 the page's own colour shows. */
-export function ShaderBackground() {
+/** The cabinet's noise-gradient background on one full-viewport canvas, in four colors (base, then three tones); without WebGL2 the page's own colour shows. */
+export function ShaderBackground({ stops }: { stops: string[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -196,7 +194,7 @@ export function ShaderBackground() {
       uTime: 0,
       uTimeSin: 0,
       uScrollProgress: 0,
-      uStops: stops(),
+      uStops: toFloats(stops),
       uUvScale: 1,
       uUvDistortionIterations: 3,
       uUvDistortionIntensity: 0.15,
@@ -319,6 +317,8 @@ export function ShaderBackground() {
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
       context.deleteProgram(program);
     };
+    // one context per mount: App mounts it once the colors are known
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 -z-10 h-full w-full opacity-0" />;
