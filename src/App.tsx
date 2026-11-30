@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   applyAppearance,
   fetchCabinetAppearance,
+  fetchCabinetBotUrl,
   mergeAppearance,
   rememberedCabinetAppearance,
   sanitize,
@@ -65,6 +66,8 @@ export function App({ boot }: { boot: Boot }) {
         setLook(merged);
       };
       if (!e.cabinetUrl) return show(null);
+      // the shop's bot unless a link of its own is set
+      if (!e.botUrl) void fetchCabinetBotUrl(e.cabinetUrl).then((botUrl) => botUrl && setExtras((x) => ({ ...x, botUrl })));
       // a remembered look shows at once and the fresh one replaces it; a first visit waits for the cabinet (2 s at most)
       const remembered = rememberedCabinetAppearance();
       if (remembered) show(remembered);

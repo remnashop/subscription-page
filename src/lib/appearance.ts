@@ -105,6 +105,18 @@ export async function fetchCabinetAppearance(cabinetUrl: string): Promise<Appear
   }
 }
 
+/** The shop's bot, from the cabinet's sign-in methods (public, through its proxy); null when unknown. */
+export async function fetchCabinetBotUrl(cabinetUrl: string): Promise<string | null> {
+  try {
+    const res = await fetch(`${cabinetUrl}/api/auth/methods`, { signal: AbortSignal.timeout(CABINET_TIMEOUT_MS) });
+    if (!res.ok) return null;
+    const { bot_username: username } = await res.json();
+    return typeof username === "string" && /^\w{5,32}$/.test(username) ? `https://t.me/${username}` : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Field by field, the first that has a value; every layer's logo kept in order for the fallbacks. */
 export function mergeAppearance(...layers: Appearance[]): Appearance {
   const logoUrls = [...new Set(layers.map((layer) => layer.logoUrl).filter((u): u is string => !!u))];
