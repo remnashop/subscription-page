@@ -28,8 +28,10 @@ export function Header({
 }) {
   const { t, lang } = useLang();
   const { brandingSettings: brand } = config;
-  // a logo whose host is down (the cabinet's, remembered from a past visit) falls back to the mark
-  const [logoFailed, setLogoFailed] = useState(false);
+  // a logo whose host is down (the cabinet's, remembered from a past visit) gives way to the next, then to the mark
+  const logos = brand.logoUrls ?? (brand.logoUrl ? [brand.logoUrl] : []);
+  const [failed, setFailed] = useState(0);
+  const logo = logos[failed];
   return (
     <header className="flex h-12 items-center gap-3">
       {onBack ? (
@@ -38,8 +40,8 @@ export function Header({
         </IconButton>
       ) : (
         <div className="flex min-w-0 items-center gap-2.5">
-          {brand.logoUrl && !logoFailed ? (
-            <img src={brand.logoUrl} alt="" onError={() => setLogoFailed(true)} className="size-9 rounded-xl object-contain" />
+          {logo ? (
+            <img key={logo} src={logo} alt="" onError={() => setFailed((n) => n + 1)} className="size-9 rounded-xl object-contain" />
           ) : (
             <span className="glass-control flex size-9 items-center justify-center rounded-xl text-primary">
               <ShieldCheck className="size-5" />

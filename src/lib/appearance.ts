@@ -6,6 +6,8 @@ import { resolveShaderStops } from "./shaderPalette";
 export interface Appearance {
   brandName?: string | null;
   logoUrl?: string | null;
+  // every logo the layers name, best first: a later one shows when an earlier fails to load (its host is down)
+  logoUrls?: string[];
   primaryColor?: string | null;
   shaderEnabled?: boolean;
   shaderBase?: string | null;
@@ -64,9 +66,10 @@ export async function loadCabinetAppearance(cabinetUrl: string): Promise<Appeara
   }
 }
 
-/** Field by field, the first that has a value. */
+/** Field by field, the first that has a value; every layer's logo kept in order for the fallbacks. */
 export function mergeAppearance(...layers: Appearance[]): Appearance {
-  const out: Appearance = {};
+  const logoUrls = [...new Set(layers.map((layer) => layer.logoUrl).filter((url): url is string => !!url))];
+  const out: Appearance = { logoUrls };
   for (const layer of layers.reverse()) {
     for (const [key, value] of Object.entries(layer) as [keyof Appearance, never][]) {
       if (value !== null && value !== undefined) out[key] = value;
@@ -79,14 +82,15 @@ export function shaderStops(look: Appearance): string[] {
   return resolveShaderStops(look.primaryColor ?? null, { base: look.shaderBase ?? null, tones: look.shaderTones ?? null });
 }
 
-/** The panel config's branding under the shop's name and logo. */
+/** The panel config's branding under the shop's name; its logo last among the logos to try. */
 export function withBranding(config: AppConfig, look: Appearance): AppConfig {
+  const panelLogo = config.brandingSettings.logoUrl;
   return {
     ...config,
     brandingSettings: {
       ...config.brandingSettings,
       title: look.brandName || config.brandingSettings.title,
-      logoUrl: look.logoUrl || config.brandingSettings.logoUrl,
+      logoUrls: [...new Set([...(look.logoUrls ?? []), ...(panelLogo ? [panelLogo] : [])])],
     },
   };
 }

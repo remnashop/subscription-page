@@ -1,12 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { loadCabinetAppearance, mergeAppearance, shaderStops } from "./appearance";
+import { loadCabinetAppearance, mergeAppearance, shaderStops, withBranding } from "./appearance";
 
 describe("mergeAppearance", () => {
   it("takes each field from the first layer that has it", () => {
     const explicit = { primaryColor: "#ff0000", brandName: null };
     const shop = { primaryColor: "#00ff00", brandName: "Shop", shaderEnabled: false };
-    expect(mergeAppearance(explicit, shop)).toEqual({ primaryColor: "#ff0000", brandName: "Shop", shaderEnabled: false });
+    expect(mergeAppearance(explicit, shop)).toEqual({ primaryColor: "#ff0000", brandName: "Shop", shaderEnabled: false, logoUrls: [] });
+  });
+
+  it("keeps every layer's logo in order, so a dead one gives way to the next", () => {
+    const look = mergeAppearance({ logoUrl: "https://own/logo.svg" }, { logoUrl: "https://cabinet/logo" });
+    expect(look.logoUrl).toBe("https://own/logo.svg");
+    const config = { locales: ["en"], brandingSettings: { title: "Panel", logoUrl: "https://panel/logo.svg" }, svgLibrary: {}, platforms: {} };
+    expect(withBranding(config, look).brandingSettings.logoUrls).toEqual(["https://own/logo.svg", "https://cabinet/logo", "https://panel/logo.svg"]);
   });
 });
 

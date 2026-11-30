@@ -52,7 +52,7 @@ Then `docker compose up -d`. Remove the line to go back to the stock page.
 
 - `renewUrl`, `botUrl`: the buttons on an expired, limited or disabled subscription.
 - `cabinetUrl`: the web cabinet's address. The page takes the cabinet's look through it (Dashboard → Settings → Appearance → Cabinet): name, logo, accent, shader colors and switch. Only the cabinet's public address shows to customers, never the dashboard's. Add the subscription page's address to the shop's `APP_ORIGINS`, or the browser refuses the request and the page keeps its defaults. The page waits for the cabinet at most 2 seconds; while it is down, the browser shows the look from its last visit, or the defaults on a first one.
-- `appearance`: the same fields set by hand; each one set here wins over the cabinet's. A missing shader tone is derived from the base, a missing base from the accent.
+- `appearance`: the same fields set by hand; each one set here wins over the cabinet's. Logos are tried in order (yours, the cabinet's, the panel config's) until one loads. A missing shader tone is derived from the base, a missing base from the accent.
 
 ## Develop
 

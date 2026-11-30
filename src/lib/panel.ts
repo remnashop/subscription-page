@@ -40,7 +40,8 @@ export interface PanelPlatform {
 
 export interface AppConfig {
   locales: string[];
-  brandingSettings: { title: string; logoUrl?: string; supportUrl?: string };
+  // logoUrls: ours, not the panel's: every logo to try, best first (lib/appearance withBranding)
+  brandingSettings: { title: string; logoUrl?: string; supportUrl?: string; logoUrls?: string[] };
   svgLibrary: Record<string, string>;
   platforms: Partial<Record<PlatformKey, PanelPlatform>>;
 }
