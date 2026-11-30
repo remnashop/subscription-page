@@ -7,6 +7,7 @@ import type { AppConfig, Extras, PlatformKey, Subscription } from "./lib/panel";
 import { Home } from "./screens/Home";
 import { Wizard } from "./screens/Wizard";
 import { HeroArt } from "./ui/kit";
+import { ShaderBackground } from "./ui/ShaderBackground";
 
 export interface Boot {
   sub: Subscription | null;
@@ -55,7 +56,6 @@ export function App({ boot }: { boot: Boot }) {
     setLang(next);
     saveLang(next);
   };
-  const tone = boot.sub && boot.sub.userStatus !== "ACTIVE" && !wizard ? "warning" : undefined;
 
   let body;
   if (!boot.sub) body = <Centered icon={SearchX} title={ctx.t("notFound")} hint={ctx.t("notFoundHint")} />;
@@ -70,7 +70,8 @@ export function App({ boot }: { boot: Boot }) {
 
   return (
     <LangContext.Provider value={ctx}>
-      <div className="page-glow min-h-dvh" data-tone={tone}>
+      <ShaderBackground />
+      <div className="relative min-h-dvh">
         <main
           className={`mx-auto flex min-h-dvh w-full flex-col px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] ${
             wizard ? "max-w-md" : "max-w-md lg:max-w-5xl lg:pt-8"
