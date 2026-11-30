@@ -61,9 +61,9 @@ export interface Subscription {
 export interface Extras {
   renewUrl?: string;
   botUrl?: string;
-  // the shop whose web cabinet look to take (its public API, e.g. https://shop.example.com)
-  shopUrl?: string;
-  // set here, it wins over the shop's
+  // the web cabinet whose look to take, e.g. https://cabinet.example.com
+  cabinetUrl?: string;
+  // set here, it wins over the cabinet's
   appearance?: Appearance;
 }
 

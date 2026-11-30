@@ -21,14 +21,30 @@ interface ShopAppearance {
   has_logo: boolean;
 }
 
-/** The web cabinet's appearance from the shop's public API; nothing when the shop can't be reached (or refuses CORS). */
-export async function loadShopAppearance(shopUrl: string): Promise<Appearance> {
-  const base = `${shopUrl.replace(/\/+$/, "")}/api/v1/appearance/cabinet`;
+// the page waits this long for the cabinet, then shows with what it has
+const CABINET_TIMEOUT_MS = 2000;
+const STORAGE_KEY = "subpage_cabinet_appearance";
+
+function stored(): Appearance {
   try {
-    const res = await fetch(base);
-    if (!res.ok) return {};
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * The web cabinet's appearance, through the cabinet's own proxy (its /api/ is the shop's /api/v1/), so the page
+ * names only the cabinet's public address, never the shop's. A cabinet that is down, slow or refuses CORS leaves
+ * the last look seen (kept in the browser), or nothing on a first visit.
+ */
+export async function loadCabinetAppearance(cabinetUrl: string): Promise<Appearance> {
+  const base = `${cabinetUrl.replace(/\/+$/, "")}/api/appearance/cabinet`;
+  try {
+    const res = await fetch(base, { signal: AbortSignal.timeout(CABINET_TIMEOUT_MS) });
+    if (!res.ok) return stored();
     const shop: ShopAppearance = await res.json();
-    return {
+    const look: Appearance = {
       brandName: shop.brand_name,
       // a fresh version per load, as the cabinet does: a replaced logo shows at once
       logoUrl: shop.has_logo ? `${base}/logo?v=${Date.now()}` : null,
@@ -37,8 +53,14 @@ export async function loadShopAppearance(shopUrl: string): Promise<Appearance> {
       shaderBase: shop.shader_base,
       shaderTones: shop.shader_tones,
     };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(look));
+    } catch {
+      // private mode: no memory between visits
+    }
+    return look;
   } catch {
-    return {};
+    return stored();
   }
 }
 

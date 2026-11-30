@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { mergeAppearance, shaderStops } from "./appearance";
+import { loadCabinetAppearance, mergeAppearance, shaderStops } from "./appearance";
 
 describe("mergeAppearance", () => {
   it("takes each field from the first layer that has it", () => {
@@ -20,5 +20,25 @@ describe("shaderStops", () => {
     expect(stops[0]).toBe("#101820");
     expect(stops[1]).toBe("#202020");
     expect(stops).toHaveLength(4);
+  });
+});
+
+describe("loadCabinetAppearance", () => {
+  const answer = { brand_name: "Shop", primary_color: "#a78bfa", shader_base: null, shader_tones: null, shader_enabled: true, has_logo: false };
+
+  it("remembers the cabinet's look and falls back to it while the cabinet is down", async () => {
+    localStorage.clear();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(answer))));
+    expect(await loadCabinetAppearance("https://cabinet.example/")).toMatchObject({ brandName: "Shop", primaryColor: "#a78bfa" });
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    expect(await loadCabinetAppearance("https://cabinet.example")).toMatchObject({ brandName: "Shop", primaryColor: "#a78bfa" });
+    vi.unstubAllGlobals();
+  });
+
+  it("is empty on a first visit with the cabinet down", async () => {
+    localStorage.clear();
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    expect(await loadCabinetAppearance("https://cabinet.example")).toEqual({});
+    vi.unstubAllGlobals();
   });
 });

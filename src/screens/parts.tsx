@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, Copy, Headphones, Languages, ShieldCheck } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { formatBytes } from "../lib/guide";
 import { useLang } from "../lib/i18n";
@@ -28,6 +28,8 @@ export function Header({
 }) {
   const { t, lang } = useLang();
   const { brandingSettings: brand } = config;
+  // a logo whose host is down (the cabinet's, remembered from a past visit) falls back to the mark
+  const [logoFailed, setLogoFailed] = useState(false);
   return (
     <header className="flex h-12 items-center gap-3">
       {onBack ? (
@@ -36,8 +38,8 @@ export function Header({
         </IconButton>
       ) : (
         <div className="flex min-w-0 items-center gap-2.5">
-          {brand.logoUrl ? (
-            <img src={brand.logoUrl} alt="" className="size-9 rounded-xl object-contain" />
+          {brand.logoUrl && !logoFailed ? (
+            <img src={brand.logoUrl} alt="" onError={() => setLogoFailed(true)} className="size-9 rounded-xl object-contain" />
           ) : (
             <span className="glass-control flex size-9 items-center justify-center rounded-xl text-primary">
               <ShieldCheck className="size-5" />

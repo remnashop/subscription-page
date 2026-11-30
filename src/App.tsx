@@ -1,7 +1,7 @@
 import { CircleAlert, SearchX } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import { applyTheme, loadShopAppearance, mergeAppearance, shaderStops, withBranding, type Appearance } from "./lib/appearance";
+import { applyTheme, loadCabinetAppearance, mergeAppearance, shaderStops, withBranding, type Appearance } from "./lib/appearance";
 import { detectPlatform } from "./lib/guide";
 import { initialLang, LangContext, saveLang, translator } from "./lib/i18n";
 import type { AppConfig, Extras, PlatformKey, Subscription } from "./lib/panel";
@@ -45,8 +45,8 @@ export function App({ boot }: { boot: Boot }) {
     );
     void boot.extras.then(async (e) => {
       setExtras(e);
-      const shop = e.shopUrl ? await loadShopAppearance(e.shopUrl) : {};
-      const merged = mergeAppearance(e.appearance ?? {}, shop);
+      const cabinet = e.cabinetUrl ? await loadCabinetAppearance(e.cabinetUrl) : {};
+      const merged = mergeAppearance(e.appearance ?? {}, cabinet);
       applyTheme(merged.primaryColor);
       setLook(merged);
     });
