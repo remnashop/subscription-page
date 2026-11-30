@@ -1,0 +1,63 @@
+import type { PanelApp, PanelBlock, PanelButton, PlatformKey } from "./panel";
+
+const SUBSCRIPTION_LINK = "{{SUBSCRIPTION_LINK}}";
+
+/** Best guess from the browser; null when nothing matches. iPadOS Safari claims to be a Mac: touch tells them apart. */
+export function detectPlatform(userAgent: string, maxTouchPoints = 0): PlatformKey | null {
+  const ua = userAgent.toLowerCase();
+  if (/android/.test(ua)) return /android tv|;\s*aft[a-z]{1,4}\b|mibox|bravia|shield|smart-?tv/.test(ua) ? "androidTV" : "android";
+  if (/apple ?tv|tvos/.test(ua)) return "appleTV";
+  if (/iphone|ipad|ipod/.test(ua)) return "ios";
+  if (/macintosh|mac os x/.test(ua)) return maxTouchPoints > 1 ? "ios" : "macos";
+  if (/windows/.test(ua)) return "windows";
+  if (/linux|x11/.test(ua)) return "linux";
+  return null;
+}
+
+const adds = (block: PanelBlock) => block.buttons.some((b) => b.type === "subscriptionLink" || b.type === "copyButton");
+
+/**
+ * An app's blocks by stage: up to the first one that adds the subscription the install, through the last such one
+ * the adding, what follows (connect, pick a server) the finish.
+ */
+export function splitBlocks(blocks: PanelBlock[]) {
+  const first = blocks.findIndex(adds);
+  if (first === -1) return { install: blocks, add: [], done: [] };
+  const last = blocks.findLastIndex(adds);
+  return { install: blocks.slice(0, first), add: blocks.slice(first, last + 1), done: blocks.slice(last + 1) };
+}
+
+/** Store links for the install step: every external button before the adding, else the first one anywhere. */
+export function installLinks(blocks: PanelBlock[]): PanelButton[] {
+  const external = (list: PanelBlock[]) => list.flatMap((b) => b.buttons).filter((b) => b.type === "external");
+  const first = blocks.findIndex(adds);
+  const own = first === -1 ? [] : external(blocks.slice(0, first));
+  return own.length ? own : external(blocks).slice(0, 1);
+}
+
+/** The button that opens the app with the subscription, if the config has one. */
+export function addButton(blocks: PanelBlock[]): PanelButton | undefined {
+  return blocks.flatMap((b) => b.buttons).find((b) => b.type === "subscriptionLink");
+}
+
+export function deepLink(template: string, subscriptionUrl: string): string {
+  return template.split(SUBSCRIPTION_LINK).join(subscriptionUrl);
+}
+
+/** The featured app, else the remembered one, else the first. */
+export function chooseApp(apps: PanelApp[], remembered: string | null): PanelApp | undefined {
+  return apps.find((a) => a.name === remembered) ?? apps.find((a) => a.featured) ?? apps[0];
+}
+
+const UNITS: Record<string, readonly string[]> = { ru: ["Б", "КБ", "МБ", "ГБ", "ТБ"], en: ["B", "KB", "MB", "GB", "TB"] };
+
+export function formatBytes(value: string | number, locale: string): string {
+  const units = UNITS[locale] ?? UNITS.en;
+  let n = Number(value);
+  let unit = 0;
+  while (n >= 1024 && unit < units.length - 1) {
+    n /= 1024;
+    unit += 1;
+  }
+  return `${n.toLocaleString(locale, { maximumFractionDigits: n < 100 && unit > 0 ? 1 : 0 })} ${units[unit]}`;
+}

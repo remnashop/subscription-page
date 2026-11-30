@@ -1,0 +1,169 @@
+import { Ban, Clock, Gauge, MonitorSmartphone, RefreshCw, Send } from "lucide-react";
+import { useState } from "react";
+
+import { useLang } from "../lib/i18n";
+import { PLATFORM_KEYS, pick, type AppConfig, type Extras, type PlatformKey, type Subscription } from "../lib/panel";
+import { GlassButton, HeroArt, PulseButton } from "../ui/kit";
+import { Header, LinkField, PanelIcon, SubscriptionCard } from "./parts";
+import { Qr } from "./Wizard";
+
+export type Start = (platform: PlatformKey, here: boolean) => void;
+
+const available = (config: AppConfig) => PLATFORM_KEYS.filter((key) => (config.platforms[key]?.apps.length ?? 0) > 0);
+
+function PlatformTiles({ config, onPick, wide = false }: { config: AppConfig; onPick: (key: PlatformKey) => void; wide?: boolean }) {
+  const { lang } = useLang();
+  return (
+    <div className={wide ? "flex flex-wrap gap-2" : "grid grid-cols-2 gap-2"}>
+      {available(config).map((key) => {
+        const platform = config.platforms[key]!;
+        return (
+          <button
+            key={key}
+            type="button"
+            onClick={() => onPick(key)}
+            className={`flex items-center gap-2.5 rounded-2xl ${wide ? "h-11 px-3.5 text-sm" : "h-14 px-4 text-[15px]"} bg-black/[0.22] font-semibold shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)] transition-colors hover:bg-white/[0.06]`}
+          >
+            <PanelIcon svg={platform.svgIconKey ? config.svgLibrary[platform.svgIconKey] : undefined} className="size-5 text-primary" />
+            <span className="truncate">{pick(platform.displayName, lang)}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** What a subscription that doesn't work says, and how to fix it. */
+function Inactive({ sub, config, extras }: { sub: Subscription; config: AppConfig; extras: Extras }) {
+  const { t } = useLang();
+  const kind = sub.userStatus === "LIMITED" ? "limited" : sub.userStatus === "DISABLED" ? "disabled" : "expired";
+  const icon = { expired: Clock, limited: Gauge, disabled: Ban }[kind];
+  const renew = kind !== "disabled" ? extras.renewUrl : undefined;
+  return (
+    <>
+      <HeroArt icon={icon} tone={kind === "disabled" ? "primary" : "warning"} />
+      <div className="flex flex-col items-center gap-1.5 px-3 text-center">
+        <span className="text-xl font-bold">{t(`${kind}Title`)}</span>
+        <span className="text-sm leading-relaxed text-muted-foreground">{t(`${kind}Hint`)}</span>
+      </div>
+      <div className="flex flex-col gap-2.5">
+        {renew && (
+          <PulseButton href={renew}>
+            <RefreshCw className="size-5" />
+            {t("renew")}
+          </PulseButton>
+        )}
+        {extras.botUrl && (
+          <GlassButton href={extras.botUrl}>
+            <Send className="size-5" />
+            {t("openBot")}
+          </GlassButton>
+        )}
+        {!renew && !extras.botUrl && config.brandingSettings.supportUrl && <GlassButton href={config.brandingSettings.supportUrl}>{t("support")}</GlassButton>}
+      </div>
+    </>
+  );
+}
+
+export function Home({
+  config,
+  sub,
+  extras,
+  here,
+  onStart,
+  onLang,
+}: {
+  config: AppConfig;
+  sub: Subscription;
+  extras: Extras;
+  here: PlatformKey | null;
+  onStart: Start;
+  onLang: () => void;
+}) {
+  const { t, lang } = useLang();
+  const [picking, setPicking] = useState(false);
+  const active = sub.userStatus === "ACTIVE";
+  const hereName = here && config.platforms[here]?.apps.length ? pick(config.platforms[here]!.displayName, lang) : null;
+
+  return (
+    <>
+      {/* phone */}
+      <div className="flex flex-1 flex-col gap-4 lg:hidden">
+        <Header config={config} onLang={onLang} onBack={picking ? () => setPicking(false) : undefined} title={picking ? t("pickDevice") : undefined} />
+        {picking ? (
+          <div className="flex flex-col gap-4 motion-safe:animate-step">
+            <PlatformTiles config={config} onPick={(key) => onStart(key, false)} />
+          </div>
+        ) : (
+          <>
+            <SubscriptionCard sub={sub} />
+            {active ? (
+              <>
+                <div className="flex-1" />
+                {hereName && (
+                  <div className="flex flex-col items-center gap-1.5 px-3 text-center">
+                    <span className="text-xl font-bold">{t("setupOn", { device: hereName })}</span>
+                    <span className="text-sm text-muted-foreground">{t("setupHint")}</span>
+                  </div>
+                )}
+                <div className="flex flex-col gap-2.5">
+                  {hereName && (
+                    <PulseButton onClick={() => onStart(here!, true)}>
+                      <PanelIcon svg={config.svgLibrary[config.platforms[here!]!.svgIconKey ?? ""]} />
+                      {t("startHere")}
+                    </PulseButton>
+                  )}
+                  <GlassButton onClick={() => setPicking(true)}>
+                    <MonitorSmartphone className="size-5" />
+                    {t("otherDevice")}
+                  </GlassButton>
+                </div>
+              </>
+            ) : (
+              <Inactive sub={sub} config={config} extras={extras} />
+            )}
+          </>
+        )}
+      </div>
+
+      {/* computer: the subscription beside a QR code that opens this page on a phone */}
+      <div className="hidden flex-col gap-7 lg:flex">
+        <Header config={config} onLang={onLang} />
+        <div className="flex items-start gap-5">
+          <div className="flex flex-1 flex-col gap-4">
+            <SubscriptionCard sub={sub} />
+            <div className="glass-panel flex flex-col gap-2 rounded-card p-[22px]">
+              <span className="text-xs text-muted-foreground">{t("subscriptionLink")}</span>
+              <LinkField url={sub.subscriptionUrl} />
+            </div>
+          </div>
+          <section className="glass-panel flex flex-[1.2] flex-col gap-5 rounded-card p-7">
+            {active ? (
+              <>
+                <div className="flex items-center gap-6">
+                  <Qr value={window.location.href} />
+                  <div className="flex flex-1 flex-col gap-2">
+                    <h2 className="m-0 text-xl font-bold">{t("scanTitle")}</h2>
+                    <p className="m-0 text-sm leading-relaxed text-muted-foreground">{t("scanHint")}</p>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-2.5">
+                  <span className="text-xs text-muted-foreground">{t("orPick")}</span>
+                  <PlatformTiles config={config} wide onPick={(key) => onStart(key, key === here)} />
+                </div>
+                {hereName && (
+                  <PulseButton onClick={() => onStart(here!, true)}>
+                    <PanelIcon svg={config.svgLibrary[config.platforms[here!]!.svgIconKey ?? ""]} />
+                    {t("setupOn", { device: hereName })}
+                  </PulseButton>
+                )}
+              </>
+            ) : (
+              <Inactive sub={sub} config={config} extras={extras} />
+            )}
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}
