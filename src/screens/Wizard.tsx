@@ -127,14 +127,18 @@ export function Wizard({
       onLang={onLang}
       onBack={back}
       title={t("connecting")}
-      aside={
-        stage !== "steps" && app ? (
-          <button type="button" onClick={() => setStage("steps")} aria-label={t("allSteps")} className="glass-control flex size-10 items-center justify-center rounded-full">
-            <ListChecks className="size-[18px]" />
-          </button>
-        ) : undefined
-      }
     />
+  );
+  // under each step's buttons: the app's whole guide on one screen
+  const allSteps = (
+    <button
+      type="button"
+      onClick={() => setStage("steps")}
+      className="mx-auto flex items-center gap-1.5 py-1 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+    >
+      <ListChecks className="size-4" />
+      {t("allSteps")}
+    </button>
   );
 
   if (!app) {
@@ -200,6 +204,7 @@ export function Wizard({
             <ArrowRight className="size-5" />
           </GlassButton>
         </div>
+        {allSteps}
       </Screen>
     );
   }
@@ -233,6 +238,7 @@ export function Wizard({
             <ArrowRight className="size-5" />
           </GlassButton>
         </div>
+        {allSteps}
       </Screen>
     );
   }
@@ -248,6 +254,7 @@ export function Wizard({
           {t("finish")}
         </PulseButton>
       </div>
+      {allSteps}
     </Screen>
   );
 }

@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, Copy, Headset, Languages, ShieldCheck } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 
 import { languageName, useLang } from "../lib/i18n";
 import type { AppConfig } from "../lib/panel";
@@ -40,13 +40,11 @@ export function Header({
   onLang,
   title,
   onBack,
-  aside,
 }: {
   config: AppConfig;
   onLang: () => void;
   title?: string;
   onBack?: () => void;
-  aside?: ReactNode;
 }) {
   const { t, lang } = useLang();
   const { brandingSettings: brand } = config;
@@ -75,7 +73,6 @@ export function Header({
       )}
       {title && <span className="flex-1 truncate text-lg font-bold">{title}</span>}
       <div className="ml-auto flex items-center gap-2">
-        {aside}
         {config.locales.length > 1 && (
           <button
             type="button"
