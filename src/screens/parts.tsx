@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Copy, Headset, Languages, ShieldCheck } from "lucide-react";
+import { Check, ChevronLeft, Copy, Headset, Languages, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { languageName, useLang } from "../lib/i18n";
@@ -52,11 +52,16 @@ export function Header({
   // next, then to the mark, with no broken image or flicker on the way
   const logo = useFirstLoaded(brand.logoUrls ?? (brand.logoUrl ? [brand.logoUrl] : []));
   return (
-    <header className="flex h-12 items-center gap-3">
+    <header className="flex h-10 items-center gap-3">
       {onBack ? (
-        <IconButton label="←" onClick={onBack}>
-          <ArrowLeft className="size-5" />
-        </IconButton>
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="←"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white/[0.06]"
+        >
+          <ChevronLeft className="size-5" />
+        </button>
       ) : (
         <div className="flex min-w-0 items-center gap-2.5">
           {logo === undefined ? (
@@ -71,7 +76,7 @@ export function Header({
           {brand.title && <span className="truncate text-lg font-bold">{brand.title}</span>}
         </div>
       )}
-      {title && <span className="flex-1 truncate text-lg font-bold">{title}</span>}
+      {title && <span className="flex-1 truncate text-xl font-bold tracking-tight">{title}</span>}
       <div className="ml-auto flex items-center gap-2">
         {config.locales.length > 1 && (
           <button

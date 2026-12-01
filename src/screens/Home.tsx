@@ -70,11 +70,11 @@ function Inactive({ sub, links }: { sub: Subscription; links: Links }) {
   return (
     <>
       <HeroArt icon={icon} tone={kind === "disabled" ? "primary" : "warning"} />
-      <div className="flex flex-col items-center gap-1.5 px-3 text-center">
-        <span className="text-xl font-bold">{t(`${kind}Title`)}</span>
-        <span className="text-sm leading-relaxed text-muted-foreground">{t(`${kind}Hint`)}</span>
+      <div className="flex flex-col items-center gap-2 px-3 text-center">
+        <span className="text-xl font-bold tracking-tight">{t(`${kind}Title`)}</span>
+        <span className="mx-auto max-w-64 text-sm text-muted-foreground">{t(`${kind}Hint`)}</span>
       </div>
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2">
         {renew && (
           <PulseButton href={renew}>
             <RefreshCw className="size-5" />
@@ -117,10 +117,10 @@ export function Home({
   return (
     <>
       {/* phone */}
-      <div className="flex flex-1 flex-col gap-4 lg:hidden">
+      <div className="flex flex-1 flex-col gap-5 lg:hidden">
         <Header config={config} onLang={onLang} onBack={picking ? () => setPicking(false) : undefined} title={picking ? t("pickDevice") : undefined} />
         {picking ? (
-          <div className="flex flex-col gap-4 motion-safe:animate-step">
+          <div className="flex flex-col gap-5 motion-safe:animate-step">
             <PlatformTiles config={config} onPick={(key) => onStart(key, false)} />
           </div>
         ) : (
@@ -131,12 +131,12 @@ export function Home({
                 <ShopLinks links={links} />
                 <div className="flex-1" />
                 {hereName && (
-                  <div className="flex flex-col items-center gap-1.5 px-3 text-center">
-                    <span className="text-xl font-bold">{t("setupOn", { device: hereName })}</span>
-                    <span className="text-sm text-muted-foreground">{t("setupHint")}</span>
+                  <div className="flex flex-col items-center gap-2 px-3 text-center">
+                    <span className="text-xl font-bold tracking-tight">{t("setupOn", { device: hereName })}</span>
+                    <span className="mx-auto max-w-64 text-sm text-muted-foreground">{t("setupHint")}</span>
                   </div>
                 )}
-                <div className="flex flex-col gap-2.5">
+                <div className="flex flex-col gap-2">
                   {hereName && (
                     <PulseButton onClick={() => onStart(here!, true)}>
                       <PanelIcon svg={config.svgLibrary[config.platforms[here!]!.svgIconKey ?? ""]} />
@@ -160,7 +160,7 @@ export function Home({
       <div className="hidden flex-col gap-7 lg:flex">
         <Header config={config} onLang={onLang} />
         <div className="flex items-start gap-5">
-          <div className="flex flex-1 flex-col gap-4">
+          <div className="flex flex-1 flex-col gap-5">
             <SubscriptionCard sub={sub} logoUrl={config.brandingSettings.logoUrls?.[0]} />
             <div className="glass-panel flex flex-col gap-2 rounded-card p-[22px]">
               <span className="text-xs text-muted-foreground">{t("subscriptionLink")}</span>
@@ -178,7 +178,7 @@ export function Home({
                     <p className="m-0 text-sm leading-relaxed text-muted-foreground">{t("scanHint")}</p>
                   </div>
                 </div>
-                <div className="flex flex-col gap-2.5">
+                <div className="flex flex-col gap-2">
                   <span className="text-xs text-muted-foreground">{t("orPick")}</span>
                   <PlatformTiles config={config} wide onPick={(key) => onStart(key, key === here)} />
                 </div>

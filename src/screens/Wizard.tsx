@@ -20,14 +20,14 @@ const remembered = (platform: PlatformKey) => {
 };
 
 function Screen({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-1 flex-col gap-4 motion-safe:animate-step">{children}</div>;
+  return <div className="flex flex-1 flex-col gap-6 motion-safe:animate-step">{children}</div>;
 }
 
 function Title({ title, hint }: { title: string; hint: string }) {
   return (
-    <div className="flex flex-col items-center gap-2 px-3 pt-2 text-center">
-      <h1 className="m-0 text-2xl font-bold">{title}</h1>
-      <p className="m-0 text-[15px] leading-relaxed text-muted-foreground">{hint}</p>
+    <div className="flex flex-col items-center gap-2 px-3 pt-5 text-center">
+      <h1 className="m-0 text-xl font-bold tracking-tight">{title}</h1>
+      <p className="m-0 mx-auto max-w-64 text-sm text-muted-foreground">{hint}</p>
     </div>
   );
 }
@@ -195,7 +195,7 @@ export function Wizard({
             ))}
           </div>
         )}
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2">
           {downloads.map((button, i) => (
             <StoreButton key={`${app.name}-${i}`} button={button} primary={i === 0} named={downloads.length > 1} here={here} />
           ))}
@@ -203,8 +203,8 @@ export function Wizard({
             {t("next")}
             <ArrowRight className="size-5" />
           </GlassButton>
+          {allSteps}
         </div>
-        {allSteps}
       </Screen>
     );
   }
@@ -215,7 +215,7 @@ export function Wizard({
         {header}
         <Title title={t("addTitle")} hint={t(here && add ? "addHint" : "addHintOther", { app: app.name })} />
         {here ? <HeroArt icon={CircleFadingPlus} /> : <div className="flex flex-1 items-center justify-center py-4"><Qr value={sub.subscriptionUrl} /></div>}
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2">
           {here && add ? (
             <PulseButton href={deepLink(add.link, sub.subscriptionUrl)}>
               <Plus className="size-5" />
@@ -237,8 +237,8 @@ export function Wizard({
             {t("next")}
             <ArrowRight className="size-5" />
           </GlassButton>
+          {allSteps}
         </div>
-        {allSteps}
       </Screen>
     );
   }
@@ -248,13 +248,13 @@ export function Wizard({
       {header}
       <Title title={t("doneTitle")} hint={blocks.done[0] ? pick(blocks.done[0].description, lang) : t("doneHint", { app: app.name })} />
       <HeroArt icon={CircleCheck} tone="success" />
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2">
         <PulseButton onClick={onExit}>
           <Check className="size-5" />
           {t("finish")}
         </PulseButton>
+        {allSteps}
       </div>
-      {allSteps}
     </Screen>
   );
 }
