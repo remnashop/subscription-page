@@ -48,9 +48,8 @@ export function SubscriptionCard({ sub, logoUrl }: { sub: Subscription; logoUrl?
   const hint = notice && NOTICE_HINT[notice];
   // no access any more: its texts go grey, the alert's colors stay
   const inactive = hint === "back" || notice === "disabled";
-  // "2026 г." never splits across the strip's lines
-  const date = new Date(sub.expiresAt).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }).replace(/ (г\.)$/, "\u00a0$1");
-  const shortDate = new Date(sub.expiresAt).toLocaleDateString(lang, { day: "2-digit", month: "2-digit", year: "numeric" });
+  // as the cabinet writes it: 03.12.2026
+  const date = new Date(sub.expiresAt).toLocaleDateString(lang, { day: "2-digit", month: "2-digit", year: "numeric" });
 
   return (
     <div className={`@container/card relative w-full rounded-card ${!alert ? FINE_EDGE : ""}`}>
@@ -76,7 +75,7 @@ export function SubscriptionCard({ sub, logoUrl }: { sub: Subscription; logoUrl?
             </div>
             {!unlimited && (
               <span className="shrink-0 font-mono text-[length:clamp(12px,3.35cqw,16px)] tracking-[0.12em] text-muted-foreground">
-                {shortDate}
+                {date}
               </span>
             )}
           </div>
