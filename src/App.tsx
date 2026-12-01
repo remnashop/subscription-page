@@ -37,6 +37,10 @@ function Centered({ icon, title, hint }: { icon: typeof SearchX; title: string; 
   );
 }
 
+// what the cabinet would change on screen is all set by hand: nothing to wait for
+const ownLookComplete = (own: Appearance) =>
+  !!own.brandName && !!own.logoUrl && !!own.primaryColor && (own.shaderEnabled === false || !!own.shaderBase);
+
 // an error screen before the panel's config arrived still carries the shop's name and logo
 const bareConfig = (lang: string): AppConfig => ({ locales: [lang], brandingSettings: { title: "" }, svgLibrary: {}, platforms: {} });
 
@@ -70,11 +74,13 @@ export function App({ boot }: { boot: Boot }) {
       // the shop's contacts and whether it is open: remembered at once, fresh when they come
       setContacts(rememberedContacts());
       void fetchContacts(e.cabinetUrl).then((fresh) => fresh && setContacts(fresh));
-      // a remembered look shows at once and the fresh one replaces it; a first visit waits for the cabinet (2 s at most)
+      // a remembered look, or one remnashop.json fills, shows at once and the cabinet's fills the rest when it comes;
+      // otherwise a first visit waits for the cabinet (2 s at most)
       const remembered = rememberedCabinetAppearance();
-      if (remembered) show(remembered);
+      const early = remembered ?? (ownLookComplete(own) ? {} : null);
+      if (early) show(early);
       const fresh = await fetchCabinetAppearance(e.cabinetUrl);
-      if (fresh || !remembered) show(fresh);
+      if (fresh || !early) show(fresh);
     });
   }, [boot]);
 
