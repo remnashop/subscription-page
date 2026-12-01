@@ -7,16 +7,55 @@ import { PLATFORM_KEYS, pick, type AppConfig, type PlatformKey, type Subscriptio
 import { GlassButton, HeroArt, PulseButton } from "../ui/kit";
 import { Header, LinkField, PanelIcon } from "./parts";
 import { SubscriptionCard } from "./SubscriptionCard";
-import { Qr } from "./Wizard";
+import { Qr, Title } from "./Wizard";
 
 export type Start = (platform: PlatformKey, here: boolean) => void;
 
 const available = (config: AppConfig) => PLATFORM_KEYS.filter((key) => (config.platforms[key]?.apps.length ?? 0) > 0);
 
-function PlatformTiles({ config, onPick, wide = false }: { config: AppConfig; onPick: (key: PlatformKey) => void; wide?: boolean }) {
+// the cabinet's order; the four everyone has show first, the rest on demand
+const TILE_ORDER: PlatformKey[] = ["ios", "android", "macos", "windows", "androidTV", "appleTV", "linux"];
+const MAIN_PLATFORMS: PlatformKey[] = ["ios", "android", "macos", "windows"];
+
+/** The cabinet's device picker: a card per platform, its icon in a disc, its name and what it runs on. */
+function DeviceTiles({ config, onPick }: { config: AppConfig; onPick: (key: PlatformKey) => void }) {
+  const { t, lang } = useLang();
+  const [showAll, setShowAll] = useState(false);
+  const platforms = TILE_ORDER.filter((key) => available(config).includes(key));
+  const shown = platforms.filter((key) => showAll || MAIN_PLATFORMS.includes(key));
+  return (
+    <div className="flex w-full flex-1 flex-col justify-center gap-5">
+      <div className="grid grid-cols-2 gap-5">
+        {shown.map((key) => {
+          const platform = config.platforms[key]!;
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => onPick(key)}
+              // an odd one out takes the whole last row
+              className="glass-panel flex flex-col gap-4 rounded-card p-5 text-left transition-colors last:odd:col-span-2 hover:bg-white/[0.06]"
+            >
+              <span className="flex size-11 items-center justify-center rounded-full bg-accent text-primary">
+                <PanelIcon svg={platform.svgIconKey ? config.svgLibrary[platform.svgIconKey] : undefined} className="size-6" />
+              </span>
+              <span className="flex flex-col leading-snug">
+                <span className="text-base font-bold">{pick(platform.displayName, lang)}</span>
+                <span className="text-xs text-muted-foreground">{t(`hint_${key}`)}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {shown.length < platforms.length && <GlassButton onClick={() => setShowAll(true)}>{t("morePlatforms")}</GlassButton>}
+    </div>
+  );
+}
+
+function PlatformTiles({ config, onPick }: { config: AppConfig; onPick: (key: PlatformKey) => void }) {
   const { lang } = useLang();
   return (
-    <div className={wide ? "flex flex-wrap gap-2" : "grid grid-cols-2 gap-2"}>
+    <div className="flex flex-wrap gap-2">
       {available(config).map((key) => {
         const platform = config.platforms[key]!;
         return (
@@ -24,7 +63,7 @@ function PlatformTiles({ config, onPick, wide = false }: { config: AppConfig; on
             key={key}
             type="button"
             onClick={() => onPick(key)}
-            className={`flex items-center gap-2.5 rounded-2xl ${wide ? "h-11 px-3.5 text-sm" : "h-14 px-4 text-[15px]"} bg-black/[0.22] font-semibold shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)] transition-colors hover:bg-white/[0.06]`}
+            className={`flex h-11 items-center gap-2.5 rounded-2xl bg-black/[0.22] px-3.5 text-sm font-semibold shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)] transition-colors hover:bg-white/[0.06]`}
           >
             <PanelIcon svg={platform.svgIconKey ? config.svgLibrary[platform.svgIconKey] : undefined} className="size-5 text-primary" />
             <span className="truncate">{pick(platform.displayName, lang)}</span>
@@ -118,10 +157,12 @@ export function Home({
     <>
       {/* phone */}
       <div className="flex flex-1 flex-col gap-5 lg:hidden">
-        <Header config={config} onLang={onLang} onBack={picking ? () => setPicking(false) : undefined} title={picking ? t("pickDevice") : undefined} />
+        <Header config={config} onLang={onLang} onBack={picking ? () => setPicking(false) : undefined} title={picking ? t("connecting") : undefined} />
         {picking ? (
-          <div className="flex flex-col gap-5 motion-safe:animate-step">
-            <PlatformTiles config={config} onPick={(key) => onStart(key, false)} />
+          <div className="flex flex-1 flex-col gap-6 pb-4 motion-safe:animate-step">
+            <Title title={t("otherTitle")} hint={t("otherHint")} />
+            <DeviceTiles config={config} onPick={(key) => onStart(key, false)} />
+            <LinkField url={sub.subscriptionUrl} />
           </div>
         ) : (
           <>
@@ -180,7 +221,7 @@ export function Home({
                 </div>
                 <div className="flex flex-col gap-2">
                   <span className="text-xs text-muted-foreground">{t("orPick")}</span>
-                  <PlatformTiles config={config} wide onPick={(key) => onStart(key, key === here)} />
+                  <PlatformTiles config={config} onPick={(key) => onStart(key, key === here)} />
                 </div>
                 {hereName && (
                   <PulseButton onClick={() => onStart(here!, true)}>

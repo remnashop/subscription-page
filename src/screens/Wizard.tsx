@@ -23,7 +23,7 @@ function Screen({ children }: { children: React.ReactNode }) {
   return <div className="flex flex-1 flex-col gap-6 motion-safe:animate-step">{children}</div>;
 }
 
-function Title({ title, hint }: { title: string; hint: string }) {
+export function Title({ title, hint }: { title: string; hint: string }) {
   return (
     <div className="flex flex-col items-center gap-2 px-3 pt-5 text-center">
       <h1 className="m-0 text-xl font-bold tracking-tight">{title}</h1>
