@@ -23,11 +23,18 @@ function Screen({ children }: { children: React.ReactNode }) {
   return <div className="flex flex-1 flex-col gap-6 motion-safe:animate-step">{children}</div>;
 }
 
+// every step's buttons take at least the tallest step's room (three buttons and the guide link), so the art
+// stands at the same height on each
+function Bottom({ children }: { children: React.ReactNode }) {
+  return <div className="flex min-h-[244px] flex-col justify-end gap-2">{children}</div>;
+}
+
 export function Title({ title, hint }: { title: string; hint: string }) {
   return (
     <div className="flex flex-col items-center gap-2 px-3 pt-5 text-center">
       <h1 className="m-0 text-xl font-bold tracking-tight">{title}</h1>
-      <p className="m-0 mx-auto max-w-64 text-sm text-muted-foreground">{hint}</p>
+      {/* two lines' room: a one-line hint doesn't move the art */}
+      <p className="m-0 mx-auto min-h-10 max-w-64 text-sm text-muted-foreground">{hint}</p>
     </div>
   );
 }
@@ -51,9 +58,16 @@ function StoreButton({ button, primary, named, here }: { button: PanelButton; pr
 function Qr({ value }: { value: string }) {
   const [src, setSrc] = useState("");
   useEffect(() => {
-    void QRCode.toDataURL(value, { margin: 1, width: 400, color: { dark: "#111111", light: "#e8ecfb" } }).then(setSrc);
+    void QRCode.toDataURL(value, { margin: 1, width: 400 }).then(setSrc);
   }, [value]);
-  return src ? <img src={src} alt="" className="size-52 rounded-3xl" /> : <div className="size-52 rounded-3xl bg-white/5" />;
+  // as the cabinet's: white, its corners clear of the code
+  return src ? (
+    <div className="size-52 shrink-0 rounded-xl bg-white p-2">
+      <img src={src} alt="" className="size-full" />
+    </div>
+  ) : (
+    <div className="size-52 shrink-0 rounded-xl bg-white/5" />
+  );
 }
 
 function StepCard({ block, sub, svg }: { block: PanelBlock; sub: Subscription; svg: Record<string, string> }) {
@@ -81,7 +95,8 @@ function StepCard({ block, sub, svg }: { block: PanelBlock; sub: Subscription; s
 function StepButton({ button, sub }: { button: PanelButton; sub: Subscription }) {
   const { t, lang } = useLang();
   const [copied, copy] = useCopy(sub.subscriptionUrl);
-  const className = "flex h-9 items-center gap-1.5 rounded-full border border-primary/35 bg-primary/15 px-3.5 text-sm font-medium text-primary hover:bg-primary/20";
+  const className =
+    "flex h-9 items-center gap-1.5 rounded-full border border-primary/35 bg-primary/15 px-3.5 text-sm font-medium text-primary hover:bg-primary/20";
   if (button.type === "copyButton") {
     return (
       <button type="button" onClick={copy} className={className}>
@@ -121,14 +136,7 @@ export function Wizard({
   const [linkCopied, copyLink] = useCopy(sub.subscriptionUrl);
 
   const back = () => (stage === "app" ? onExit() : setStage(stage === "done" ? "add" : "app"));
-  const header = (
-    <Header
-      config={config}
-      onLang={onLang}
-      onBack={back}
-      title={t("connecting")}
-    />
-  );
+  const header = <Header config={config} onLang={onLang} onBack={back} title={t("connecting")} />;
   // under each step's buttons: the app's whole guide on one screen
   const allSteps = (
     <button
@@ -174,28 +182,28 @@ export function Wizard({
         {header}
         <Title title={t("appTitle")} hint={t(here ? "appHint" : "appHintOther", { app: app.name })} />
         <HeroArt icon={CloudUpload} />
-        {apps.length > 1 && (
-          <div className="flex flex-wrap justify-center gap-2">
-            {apps.map((candidate) => (
-              <Chip
-                key={candidate.name}
-                active={candidate.name === app.name}
-                onClick={() => {
-                  setAppName(candidate.name);
-                  try {
-                    localStorage.setItem(appKey(platform), candidate.name);
-                  } catch {
-                    // private mode: the choice lasts this visit
-                  }
-                }}
-              >
-                {candidate.name}
-                {candidate.featured && <span className="size-1.5 rounded-full bg-primary" />}
-              </Chip>
-            ))}
-          </div>
-        )}
-        <div className="flex flex-col gap-2">
+        <Bottom>
+          {apps.length > 1 && (
+            <div className="mb-4 flex flex-wrap justify-center gap-2">
+              {apps.map((candidate) => (
+                <Chip
+                  key={candidate.name}
+                  active={candidate.name === app.name}
+                  onClick={() => {
+                    setAppName(candidate.name);
+                    try {
+                      localStorage.setItem(appKey(platform), candidate.name);
+                    } catch {
+                      // private mode: the choice lasts this visit
+                    }
+                  }}
+                >
+                  {candidate.name}
+                  {candidate.featured && <span className="size-1.5 rounded-full bg-primary" />}
+                </Chip>
+              ))}
+            </div>
+          )}
           {downloads.map((button, i) => (
             <StoreButton key={`${app.name}-${i}`} button={button} primary={i === 0} named={downloads.length > 1} here={here} />
           ))}
@@ -204,7 +212,7 @@ export function Wizard({
             <ArrowRight className="size-5" />
           </GlassButton>
           {allSteps}
-        </div>
+        </Bottom>
       </Screen>
     );
   }
@@ -214,8 +222,14 @@ export function Wizard({
       <Screen>
         {header}
         <Title title={t("addTitle")} hint={t(here && add ? "addHint" : "addHintOther", { app: app.name })} />
-        {here ? <HeroArt icon={CircleFadingPlus} /> : <div className="flex flex-1 items-center justify-center py-4"><Qr value={sub.subscriptionUrl} /></div>}
-        <div className="flex flex-col gap-2">
+        {here ? (
+          <HeroArt icon={CircleFadingPlus} />
+        ) : (
+          <div className="flex flex-1 items-center justify-center py-4">
+            <Qr value={sub.subscriptionUrl} />
+          </div>
+        )}
+        <Bottom>
           {here && add ? (
             <PulseButton href={deepLink(add.link, sub.subscriptionUrl)}>
               <Plus className="size-5" />
@@ -238,7 +252,7 @@ export function Wizard({
             <ArrowRight className="size-5" />
           </GlassButton>
           {allSteps}
-        </div>
+        </Bottom>
       </Screen>
     );
   }
@@ -248,13 +262,13 @@ export function Wizard({
       {header}
       <Title title={t("doneTitle")} hint={blocks.done[0] ? pick(blocks.done[0].description, lang) : t("doneHint", { app: app.name })} />
       <HeroArt icon={CircleCheck} tone="success" />
-      <div className="flex flex-col gap-2">
+      <Bottom>
         <PulseButton onClick={onExit}>
           <Check className="size-5" />
           {t("finish")}
         </PulseButton>
         {allSteps}
-      </div>
+      </Bottom>
     </Screen>
   );
 }

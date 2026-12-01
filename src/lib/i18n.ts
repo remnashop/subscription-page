@@ -79,7 +79,7 @@ const EN = {
   scanTitle: "Connect a phone",
   scanHint: "Point the phone's camera at the code: this page opens there with the step-by-step setup",
   orPick: "Or pick a device",
-  subscriptionLink: "Subscription link",
+  yourLink: "Your subscription link",
   loadError: "Couldn't load the setup guide. Reload the page.",
 };
 
@@ -176,7 +176,7 @@ const RU: Record<Key, string> & Record<string, string> = {
   scanTitle: "Подключить телефон",
   scanHint: "Наведите камеру телефона на код — откроется эта страница с пошаговой настройкой",
   orPick: "Или выберите устройство",
-  subscriptionLink: "Ссылка подписки",
+  yourLink: "Ваша ссылка на подписку",
   loadError: "Не удалось загрузить инструкцию. Обновите страницу.",
 };
 

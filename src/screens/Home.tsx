@@ -18,14 +18,15 @@ const TILE_ORDER: PlatformKey[] = ["ios", "android", "macos", "windows", "androi
 const MAIN_PLATFORMS: PlatformKey[] = ["ios", "android", "macos", "windows"];
 
 /** The cabinet's device picker: a card per platform, its icon in a disc, its name and what it runs on. */
-function DeviceTiles({ config, onPick }: { config: AppConfig; onPick: (key: PlatformKey) => void }) {
+function DeviceTiles({ config, onPick, wide = false }: { config: AppConfig; onPick: (key: PlatformKey) => void; wide?: boolean }) {
   const { t, lang } = useLang();
   const [showAll, setShowAll] = useState(false);
   const platforms = TILE_ORDER.filter((key) => available(config).includes(key));
   const shown = platforms.filter((key) => showAll || MAIN_PLATFORMS.includes(key));
   return (
-    <div className="flex w-full flex-1 flex-col justify-center gap-5">
-      <div className="grid grid-cols-2 gap-5">
+    <div className={`flex w-full flex-col gap-5 ${wide ? "" : "flex-1 justify-center"}`}>
+      {/* beside the QR the four main ones fill a row; the rest follow on demand */}
+      <div className={`grid ${wide ? "grid-cols-4 gap-3" : "grid-cols-2 gap-5"}`}>
         {shown.map((key) => {
           const platform = config.platforms[key]!;
           return (
@@ -34,7 +35,7 @@ function DeviceTiles({ config, onPick }: { config: AppConfig; onPick: (key: Plat
               type="button"
               onClick={() => onPick(key)}
               // an odd one out takes the whole last row
-              className="glass-panel flex flex-col gap-4 rounded-card p-5 text-left transition-colors last:odd:col-span-2 hover:bg-white/[0.06]"
+              className={`glass-panel flex flex-col rounded-card text-left transition-colors hover:bg-white/[0.06] ${wide ? "gap-3 p-3.5" : "gap-4 p-5 last:odd:col-span-2"}`}
             >
               <span className="flex size-11 items-center justify-center rounded-full bg-accent text-primary">
                 <PanelIcon svg={platform.svgIconKey ? config.svgLibrary[platform.svgIconKey] : undefined} className="size-6" />
@@ -48,28 +49,6 @@ function DeviceTiles({ config, onPick }: { config: AppConfig; onPick: (key: Plat
         })}
       </div>
       {shown.length < platforms.length && <GlassButton onClick={() => setShowAll(true)}>{t("morePlatforms")}</GlassButton>}
-    </div>
-  );
-}
-
-function PlatformTiles({ config, onPick }: { config: AppConfig; onPick: (key: PlatformKey) => void }) {
-  const { lang } = useLang();
-  return (
-    <div className="flex flex-wrap gap-2">
-      {available(config).map((key) => {
-        const platform = config.platforms[key]!;
-        return (
-          <button
-            key={key}
-            type="button"
-            onClick={() => onPick(key)}
-            className={`flex h-11 items-center gap-2.5 rounded-2xl bg-black/[0.22] px-3.5 text-sm font-semibold shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)] transition-colors hover:bg-white/[0.06]`}
-          >
-            <PanelIcon svg={platform.svgIconKey ? config.svgLibrary[platform.svgIconKey] : undefined} className="size-5 text-primary" />
-            <span className="truncate">{pick(platform.displayName, lang)}</span>
-          </button>
-        );
-      })}
     </div>
   );
 }
@@ -203,10 +182,7 @@ export function Home({
         <div className="flex items-start gap-5">
           <div className="flex flex-1 flex-col gap-5">
             <SubscriptionCard sub={sub} logoUrl={config.brandingSettings.logoUrls?.[0]} />
-            <div className="glass-panel flex flex-col gap-2 rounded-card p-[22px]">
-              <span className="text-xs text-muted-foreground">{t("subscriptionLink")}</span>
-              <LinkField url={sub.subscriptionUrl} />
-            </div>
+            <LinkField url={sub.subscriptionUrl} />
             {active && <ShopLinks links={links} />}
           </div>
           <section className="glass-panel flex flex-[1.2] flex-col gap-5 rounded-card p-7">
@@ -221,7 +197,7 @@ export function Home({
                 </div>
                 <div className="flex flex-col gap-2">
                   <span className="text-xs text-muted-foreground">{t("orPick")}</span>
-                  <PlatformTiles config={config} onPick={(key) => onStart(key, key === here)} />
+                  <DeviceTiles config={config} wide onPick={(key) => onStart(key, key === here)} />
                 </div>
                 {hereName && (
                   <PulseButton onClick={() => onStart(here!, true)}>

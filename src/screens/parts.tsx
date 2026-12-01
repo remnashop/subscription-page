@@ -32,20 +32,16 @@ function useFirstLoaded(urls: string[]): string | null | undefined {
 export function PanelIcon({ svg, className = "size-5" }: { svg?: string; className?: string }) {
   if (!svg) return null;
   const url = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
-  return <span aria-hidden className={`inline-block shrink-0 bg-current ${className}`} style={{ mask: `${url} center / contain no-repeat`, WebkitMask: `${url} center / contain no-repeat` }} />;
+  return (
+    <span
+      aria-hidden
+      className={`inline-block shrink-0 bg-current ${className}`}
+      style={{ mask: `${url} center / contain no-repeat`, WebkitMask: `${url} center / contain no-repeat` }}
+    />
+  );
 }
 
-export function Header({
-  config,
-  onLang,
-  title,
-  onBack,
-}: {
-  config: AppConfig;
-  onLang: () => void;
-  title?: string;
-  onBack?: () => void;
-}) {
+export function Header({ config, onLang, title, onBack }: { config: AppConfig; onLang: () => void; title?: string; onBack?: () => void }) {
   const { t, lang } = useLang();
   const { brandingSettings: brand } = config;
   // loaded before it shows: a logo whose host is down (the cabinet's, remembered from a past visit) gives way to the
@@ -99,21 +95,27 @@ export function Header({
   );
 }
 
-export function LinkField({ url, className = "" }: { url: string; className?: string }) {
+/** The cabinet's link field: the whole pill copies, the link in mono over its caption. */
+export function LinkField({ url }: { url: string }) {
   const { t } = useLang();
   const [copied, copy] = useCopy(url);
   return (
-    <div className={`flex items-center gap-2.5 rounded-[18px] bg-black/[0.28] py-2 pr-2 pl-4 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)] ${className}`}>
-      <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">{url}</span>
-      <button
-        type="button"
-        onClick={copy}
-        aria-label={t("copyLink")}
-        className="glass-control flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold"
+    <button
+      type="button"
+      onClick={copy}
+      className="group flex w-full items-center gap-3 rounded-full border border-white/[0.08] bg-white/[0.04] py-2.5 pr-2.5 pl-5 text-left transition-colors hover:bg-white/[0.06]"
+    >
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="truncate font-mono text-xs">{url}</span>
+        <span className="text-xs text-muted-foreground">{copied ? t("copied") : t("yourLink")}</span>
+      </span>
+      <span
+        className={`flex size-10 shrink-0 items-center justify-center rounded-full transition-colors ${
+          copied ? "text-success" : "text-muted-foreground group-hover:text-foreground"
+        }`}
       >
-        {copied ? <Check className="size-4 text-success" /> : <Copy className="size-4" />}
-        {copied ? t("copied") : t("copyLink")}
-      </button>
-    </div>
+        {copied ? <Check className="size-[18px]" /> : <Copy className="size-[18px]" />}
+      </span>
+    </button>
   );
 }
