@@ -106,3 +106,40 @@ body {
     outline-offset: 2px;
   }
 }
+
+/* the card's edge: a bright arc in --ring-color runs round it, a lap in --glow-duration, the arc from --glow-from
+   of the way round (as the cabinet's) */
+@property --glow-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@utility glow {
+  position: relative;
+  @media (prefers-reduced-motion: no-preference) {
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      padding: 2px;
+      border-radius: inherit;
+      background: conic-gradient(
+        from var(--glow-angle),
+        transparent 0 var(--glow-from, 70%),
+        var(--ring-color, var(--color-primary)) 90%,
+        transparent 100%
+      );
+      mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+      pointer-events: none;
+      animation: glow-sweep var(--glow-duration, 2.8s) linear infinite;
+    }
+  }
+}
+@keyframes glow-sweep {
+  to {
+    --glow-angle: 360deg;
+  }
+}

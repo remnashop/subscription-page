@@ -13,7 +13,7 @@ import {
 } from "./lib/appearance";
 import { fetchContacts, rememberedContacts, resolveLinks, type Contacts } from "./lib/contacts";
 import { detectPlatform } from "./lib/guide";
-import { initialLang, LangContext, saveLang, translator } from "./lib/i18n";
+import { initialLang, LangContext, pluralTranslator, saveLang, translator } from "./lib/i18n";
 import type { AppConfig, Extras, PlatformKey, Subscription } from "./lib/panel";
 import { Home } from "./screens/Home";
 import { Header } from "./screens/parts";
@@ -89,7 +89,7 @@ export function App({ boot }: { boot: Boot }) {
     document.documentElement.dir = ["fa", "ar", "he"].includes(lang) ? "rtl" : "ltr";
   }, [lang]);
 
-  const ctx = useMemo(() => ({ lang, t: translator(lang) }), [lang]);
+  const ctx = useMemo(() => ({ lang, t: translator(lang), tn: pluralTranslator(lang) }), [lang]);
   const cycleLang = () => {
     if (!config?.locales.length) return;
     const next = config.locales[(config.locales.indexOf(lang) + 1) % config.locales.length];

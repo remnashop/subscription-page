@@ -1,18 +1,36 @@
 import { createContext, useContext } from "react";
 
 const EN = {
+  // the card, as the cabinet words it
+  cardLeft: "Left",
+  noExpiry: "No end date",
+  days_one: "{{count}} day",
+  days_other: "{{count}} days",
+  hours_one: "{{count}} hour",
+  hours_other: "{{count}} hours",
+  minutes_one: "{{count}} minute",
+  minutes_other: "{{count}} minutes",
+  trafficUsed: "{{value}} used",
+  trafficUnlimited: "unlimited traffic",
+  trafficLeftOf: "left of {{limit}}",
+  noticeDisabled: "Subscription disabled",
+  noticeExpiredTraffic: "Time and traffic have run out",
+  noticeExpired: "Subscription expired on {{date}}",
+  noticeTrafficOut: "Traffic ran out",
+  noticeBothSoon: "Time and traffic are running out",
+  noticeDaysSoon_one: "Subscription ends in {{count}} day",
+  noticeDaysSoon_other: "Subscription ends in {{count}} days",
+  noticeHoursSoon_one: "Subscription ends in {{count}} hour",
+  noticeHoursSoon_other: "Subscription ends in {{count}} hours",
+  noticeMinutesSoon_one: "Subscription ends in {{count}} minute",
+  noticeMinutesSoon_other: "Subscription ends in {{count}} minutes",
+  noticeTrafficSoon: "Traffic is running out",
+  hintKeepUntil: "Renew by {{date}} to keep access",
+  hintKeep: "Renew to keep access",
+  hintBack: "Renew to get access back",
+  hintDisabled: "Access is paused, contact support",
+
   subscription: "Subscription",
-  active: "Active",
-  expired: "Expired",
-  limited: "Traffic limit reached",
-  disabled: "Disabled",
-  until: "until {{date}}",
-  endedOn: "ended {{date}}",
-  daysLeft: "{{n}} days",
-  left: "left",
-  traffic: "Traffic",
-  unlimited: "∞",
-  of: "of",
   setupOn: "Set up on {{device}}",
   setupHint: "Three steps, a couple of minutes",
   startHere: "Set up on this device",
@@ -58,19 +76,49 @@ const EN = {
 
 type Key = keyof typeof EN;
 
-const RU: Record<Key, string> = {
+// Russian has more plural forms than English: _few, _many
+const RU: Record<Key, string> & Record<string, string> = {
+  cardLeft: "Осталось",
+  noExpiry: "Бессрочно",
+  days_one: "{{count}} день",
+  days_few: "{{count}} дня",
+  days_many: "{{count}} дней",
+  days_other: "{{count}} дня",
+  hours_one: "{{count}} час",
+  hours_few: "{{count}} часа",
+  hours_many: "{{count}} часов",
+  hours_other: "{{count}} часа",
+  minutes_one: "{{count}} минута",
+  minutes_few: "{{count}} минуты",
+  minutes_many: "{{count}} минут",
+  minutes_other: "{{count}} минуты",
+  trafficUsed: "израсходовано {{value}}",
+  trafficUnlimited: "безлимитный трафик",
+  trafficLeftOf: "осталось из {{limit}}",
+  noticeDisabled: "Подписка отключена",
+  noticeExpiredTraffic: "Закончились срок и трафик",
+  noticeExpired: "Подписка истекла {{date}}",
+  noticeTrafficOut: "Трафик закончился",
+  noticeBothSoon: "Заканчиваются срок и трафик",
+  noticeDaysSoon_one: "Подписка закончится через {{count}} день",
+  noticeDaysSoon_few: "Подписка закончится через {{count}} дня",
+  noticeDaysSoon_many: "Подписка закончится через {{count}} дней",
+  noticeDaysSoon_other: "Подписка закончится через {{count}} дня",
+  noticeHoursSoon_one: "Подписка закончится через {{count}} час",
+  noticeHoursSoon_few: "Подписка закончится через {{count}} часа",
+  noticeHoursSoon_many: "Подписка закончится через {{count}} часов",
+  noticeHoursSoon_other: "Подписка закончится через {{count}} часа",
+  noticeMinutesSoon_one: "Подписка закончится через {{count}} минуту",
+  noticeMinutesSoon_few: "Подписка закончится через {{count}} минуты",
+  noticeMinutesSoon_many: "Подписка закончится через {{count}} минут",
+  noticeMinutesSoon_other: "Подписка закончится через {{count}} минуты",
+  noticeTrafficSoon: "Заканчивается трафик",
+  hintKeepUntil: "Продлите до {{date}}, чтобы не потерять доступ",
+  hintKeep: "Продлите подписку, чтобы не потерять доступ",
+  hintBack: "Продлите подписку, чтобы вернуть доступ",
+  hintDisabled: "Доступ приостановлен, напишите в поддержку",
+
   subscription: "Подписка",
-  active: "Активна",
-  expired: "Истекла",
-  limited: "Трафик исчерпан",
-  disabled: "Отключена",
-  until: "до {{date}}",
-  endedOn: "закончилась {{date}}",
-  daysLeft: "{{n}} дн.",
-  left: "осталось",
-  traffic: "Трафик",
-  unlimited: "∞",
-  of: "из",
   setupOn: "Настройка на {{device}}",
   setupHint: "Три шага, пара минут",
   startHere: "Настроить на этом устройстве",
@@ -114,18 +162,32 @@ const RU: Record<Key, string> = {
   loadError: "Не удалось загрузить инструкцию. Обновите страницу.",
 };
 
-const DICTS: Record<string, Record<Key, string>> = { en: EN, ru: RU };
+const DICTS: Record<string, Record<string, string>> = { en: EN, ru: RU };
 
 /** Our own words: Russian or English (the config's texts cover its own locales). */
 export function translator(lang: string) {
   const dict = DICTS[lang] ?? EN;
   return (key: Key, vars: Record<string, string | number> = {}) =>
-    dict[key].replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(vars[name] ?? ""));
+    fill(dict[key], vars);
+}
+
+const fill = (text: string, vars: Record<string, string | number>) =>
+  text.replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(vars[name] ?? ""));
+
+type PluralBase = { [K in Key]: K extends `${infer B}_other` ? B : never }[Key];
+
+/** A count's words: `days` → days_one, days_few… by the language's plural rules, `{{count}}` filled. */
+export function pluralTranslator(lang: string) {
+  const dict = DICTS[lang] ?? EN;
+  const rules = new Intl.PluralRules(lang);
+  return (base: PluralBase, count: number, vars: Record<string, string | number> = {}) =>
+    fill(dict[`${base}_${rules.select(count)}`] ?? dict[`${base}_other`], { ...vars, count });
 }
 
 export type T = ReturnType<typeof translator>;
+export type TN = ReturnType<typeof pluralTranslator>;
 
-export const LangContext = createContext<{ lang: string; t: T }>({ lang: "en", t: translator("en") });
+export const LangContext = createContext<{ lang: string; t: T; tn: TN }>({ lang: "en", t: translator("en"), tn: pluralTranslator("en") });
 export const useLang = () => useContext(LangContext);
 
 /** The saved choice, else the browser's, else the config's first, among the config's locales. */

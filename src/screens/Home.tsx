@@ -5,7 +5,8 @@ import type { Links } from "../lib/contacts";
 import { useLang } from "../lib/i18n";
 import { PLATFORM_KEYS, pick, type AppConfig, type PlatformKey, type Subscription } from "../lib/panel";
 import { GlassButton, HeroArt, PulseButton } from "../ui/kit";
-import { Header, LinkField, PanelIcon, SubscriptionCard } from "./parts";
+import { Header, LinkField, PanelIcon } from "./parts";
+import { SubscriptionCard } from "./SubscriptionCard";
 import { Qr } from "./Wizard";
 
 export type Start = (platform: PlatformKey, here: boolean) => void;
@@ -124,7 +125,7 @@ export function Home({
           </div>
         ) : (
           <>
-            <SubscriptionCard sub={sub} />
+            <SubscriptionCard sub={sub} logoUrl={config.brandingSettings.logoUrls?.[0]} />
             {active ? (
               <>
                 <ShopLinks links={links} />
@@ -160,7 +161,7 @@ export function Home({
         <Header config={config} onLang={onLang} />
         <div className="flex items-start gap-5">
           <div className="flex flex-1 flex-col gap-4">
-            <SubscriptionCard sub={sub} />
+            <SubscriptionCard sub={sub} logoUrl={config.brandingSettings.logoUrls?.[0]} />
             <div className="glass-panel flex flex-col gap-2 rounded-card p-[22px]">
               <span className="text-xs text-muted-foreground">{t("subscriptionLink")}</span>
               <LinkField url={sub.subscriptionUrl} />

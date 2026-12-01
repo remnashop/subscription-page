@@ -1,9 +1,8 @@
 import { ArrowLeft, Check, Copy, Headphones, Languages, ShieldCheck } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { formatBytes } from "../lib/guide";
 import { useLang } from "../lib/i18n";
-import type { AppConfig, Subscription, UserStatus } from "../lib/panel";
+import type { AppConfig } from "../lib/panel";
 import { IconButton, useCopy } from "../ui/kit";
 
 /** The first of these images that loads; undefined while trying, null when none does. */
@@ -95,62 +94,6 @@ export function Header({
         )}
       </div>
     </header>
-  );
-}
-
-const STATUS: Record<UserStatus, { key: "active" | "expired" | "limited" | "disabled"; tone: string; dot: string }> = {
-  ACTIVE: { key: "active", tone: "bg-success/15 text-[#5ee08f]", dot: "bg-success" },
-  EXPIRED: { key: "expired", tone: "bg-warning/15 text-[#ffc266]", dot: "bg-warning" },
-  LIMITED: { key: "limited", tone: "bg-warning/15 text-[#ffc266]", dot: "bg-warning" },
-  DISABLED: { key: "disabled", tone: "bg-error/15 text-[#ff7a80]", dot: "bg-error" },
-};
-
-// a year's worth fills the bar: days left read at a glance without knowing the plan's length
-const BAR_DAYS = 365;
-
-export function SubscriptionCard({ sub, className = "" }: { sub: Subscription; className?: string }) {
-  const { t, lang } = useLang();
-  const status = STATUS[sub.userStatus] ?? STATUS.DISABLED;
-  const date = new Date(sub.expiresAt).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
-  const limited = Number(sub.trafficLimitBytes) > 0;
-  const active = sub.userStatus === "ACTIVE";
-  return (
-    <section className={`glass-panel flex flex-col gap-[18px] rounded-card p-[22px] ${className}`}>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-base font-semibold">
-          <ShieldCheck className={`size-[18px] ${active ? "text-primary" : "text-muted-foreground"}`} />
-          {t("subscription")}
-        </div>
-        <span className="truncate font-mono text-xs tracking-[0.12em] text-muted-foreground">{sub.username}</span>
-      </div>
-      <div className="flex flex-wrap items-center gap-2.5">
-        <span className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ${status.tone}`}>
-          <span className={`size-[7px] rounded-full ${status.dot}`} />
-          {t(status.key)}
-        </span>
-        <span className="text-sm text-muted-foreground">{t(active ? "until" : "endedOn", { date })}</span>
-      </div>
-      {active && (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between">
-            <span className="text-[15px] font-bold">{t("daysLeft", { n: sub.daysLeft })}</span>
-            <span className="text-[13px] text-muted-foreground">{t("left")}</span>
-          </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-black/[0.28]">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-primary to-primary-hover"
-              style={{ width: `${Math.max(4, Math.min(100, (sub.daysLeft / BAR_DAYS) * 100))}%` }}
-            />
-          </div>
-        </div>
-      )}
-      <div className="flex flex-col gap-1 rounded-[18px] bg-black/[0.22] px-3.5 py-3">
-        <span className="text-xs text-muted-foreground">{t("traffic")}</span>
-        <span className="text-[15px] font-semibold">
-          {formatBytes(sub.trafficUsedBytes, lang)} {t("of")} {limited ? formatBytes(sub.trafficLimitBytes, lang) : t("unlimited")}
-        </span>
-      </div>
-    </section>
   );
 }
 
