@@ -210,3 +210,14 @@ export function saveLang(lang: string) {
     // private mode: the choice lasts this visit
   }
 }
+
+/** A language's own name, capitalized: Русский, English. */
+export function languageName(lang: string): string {
+  let name = lang;
+  try {
+    name = new Intl.DisplayNames([lang], { type: "language" }).of(lang) ?? lang;
+  } catch {
+    // an unknown code: shown as it is
+  }
+  return name.charAt(0).toLocaleUpperCase(lang) + name.slice(1);
+}

@@ -1,7 +1,7 @@
 import { ArrowLeft, Check, Copy, Headset, Languages, ShieldCheck } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { useLang } from "../lib/i18n";
+import { languageName, useLang } from "../lib/i18n";
 import type { AppConfig } from "../lib/panel";
 import { IconButton, useCopy } from "../ui/kit";
 
@@ -81,10 +81,10 @@ export function Header({
             type="button"
             onClick={onLang}
             aria-label={t("language")}
-            className="glass-control flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold uppercase"
+            className="glass-control flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold"
           >
             <Languages className="size-4" />
-            {lang}
+            {languageName(lang)}
           </button>
         )}
         {brand.supportUrl && (
