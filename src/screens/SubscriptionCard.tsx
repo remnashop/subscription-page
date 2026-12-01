@@ -48,7 +48,8 @@ export function SubscriptionCard({ sub, logoUrl }: { sub: Subscription; logoUrl?
   const hint = notice && NOTICE_HINT[notice];
   // no access any more: its texts go grey, the alert's colors stay
   const inactive = hint === "back" || notice === "disabled";
-  const date = new Date(sub.expiresAt).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
+  // "2026 г." never splits across the strip's lines
+  const date = new Date(sub.expiresAt).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }).replace(/ (г\.)$/, "\u00a0$1");
   const shortDate = new Date(sub.expiresAt).toLocaleDateString(lang, { day: "2-digit", month: "2-digit", year: "numeric" });
 
   return (
@@ -125,7 +126,7 @@ export function SubscriptionCard({ sub, logoUrl }: { sub: Subscription; logoUrl?
                   ? tn(left.unit === "days" ? "noticeDaysSoon" : left.unit === "hours" ? "noticeHoursSoon" : "noticeMinutesSoon", left.count)
                   : t(NOTICE_KEY[notice], { date })}
               </span>
-              {hint && <span className="truncate text-xs text-muted-foreground">{t(HINT_KEY[hint], { date })}</span>}
+              {hint && <span className="text-xs leading-snug text-balance text-muted-foreground">{t(HINT_KEY[hint], { date })}</span>}
             </div>
           </div>
         )}
