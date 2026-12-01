@@ -24,9 +24,9 @@ function DeviceTiles({ config, onPick, wide = false }: { config: AppConfig; onPi
   const platforms = TILE_ORDER.filter((key) => available(config).includes(key));
   const shown = platforms.filter((key) => showAll || MAIN_PLATFORMS.includes(key));
   return (
-    <div className={`flex w-full flex-col gap-5 ${wide ? "" : "flex-1 justify-center"}`}>
+    <div className={`flex w-full flex-col gap-5 ${wide ? "" : "flex-1 justify-center short:gap-3"}`}>
       {/* beside the QR the four main ones fill a row; the rest follow on demand */}
-      <div className={`grid ${wide ? "grid-cols-4 gap-3" : "grid-cols-2 gap-5"}`}>
+      <div className={`grid ${wide ? "grid-cols-4 gap-3" : "grid-cols-2 gap-5 short:gap-3"}`}>
         {shown.map((key) => {
           const platform = config.platforms[key]!;
           return (
@@ -35,7 +35,7 @@ function DeviceTiles({ config, onPick, wide = false }: { config: AppConfig; onPi
               type="button"
               onClick={() => onPick(key)}
               // an odd one out takes the whole last row
-              className={`glass-panel flex flex-col rounded-card text-left transition-colors hover:bg-white/[0.06] ${wide ? "gap-3 p-3.5" : "gap-4 p-5 last:odd:col-span-2"}`}
+              className={`glass-panel flex flex-col rounded-card text-left transition-colors hover:bg-white/[0.06] ${wide ? "gap-3 p-3.5" : "gap-4 p-5 last:odd:col-span-2 short:gap-3 short:p-4"}`}
             >
               <span className="flex size-11 items-center justify-center rounded-full bg-accent text-primary">
                 <PanelIcon svg={platform.svgIconKey ? config.svgLibrary[platform.svgIconKey] : undefined} className="size-6" />
@@ -87,7 +87,7 @@ function Inactive({ sub, links }: { sub: Subscription; links: Links }) {
   const renew = kind !== "disabled" ? links.renewUrl : undefined;
   return (
     <>
-      <HeroArt icon={icon} tone={kind === "disabled" ? "primary" : "warning"} />
+      <HeroArt icon={icon} tone={kind === "disabled" ? "primary" : "warning"} small />
       <div className="flex flex-col items-center gap-2 px-3 text-center">
         <span className="text-xl font-bold tracking-tight">{t(`${kind}Title`)}</span>
         <span className="mx-auto max-w-64 text-sm text-muted-foreground">{t(`${kind}Hint`)}</span>
@@ -135,10 +135,10 @@ export function Home({
   return (
     <>
       {/* phone */}
-      <div className="flex flex-1 flex-col gap-5 lg:hidden">
+      <div className="flex flex-1 flex-col gap-5 short:gap-4 lg:hidden">
         <Header config={config} onLang={onLang} onBack={picking ? () => setPicking(false) : undefined} title={picking ? t("connecting") : undefined} />
         {picking ? (
-          <div className="flex flex-1 flex-col gap-6 pb-4 motion-safe:animate-step">
+          <div className="flex flex-1 flex-col gap-6 pb-4 motion-safe:animate-step short:gap-4">
             <Title title={t("otherTitle")} hint={t("otherHint")} />
             <DeviceTiles config={config} onPick={(key) => onStart(key, false)} />
             <LinkField url={sub.subscriptionUrl} />

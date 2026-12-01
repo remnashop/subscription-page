@@ -65,13 +65,25 @@ export function Chip({ active, onClick, children }: { active: boolean; onClick: 
 }
 
 /** A step's centre: its icon in a glowing disc, rings breathing round it and fading downwards. */
-export function HeroArt({ icon: Icon, tone = "primary" }: { icon: LucideIcon; tone?: "primary" | "warning" | "success" }) {
+export function HeroArt({
+  icon: Icon,
+  tone = "primary",
+  small = false,
+}: {
+  icon: LucideIcon;
+  tone?: "primary" | "warning" | "success";
+  /** under a subscription card: small, and gone on a short screen */
+  small?: boolean;
+}) {
   const color = { primary: "border-primary bg-primary/25", warning: "border-warning bg-warning/25", success: "border-success bg-success/25" }[tone];
   const text = { primary: "text-primary", warning: "text-warning", success: "text-success" }[tone];
   const ring = (i: number) => ({ transform: "translate(-50%, -50%)", animationDelay: `${i * 0.06}s` });
   return (
-    <div className="flex flex-1 items-center justify-center py-6">
-      <div className="relative flex size-60 items-center justify-center">
+    // a short screen gets a smaller art, a very short one none, so the buttons stay in view without scrolling; the box
+    // takes the small size, the art inside is scaled to it
+    <div className={`flex flex-1 items-center justify-center ${small ? "py-2 short:py-0" : "py-6 short:py-2 tiny:py-0"}`}>
+      <div className={`relative flex items-center justify-center ${small ? "size-40 short:hidden" : "size-60 short:size-40 tiny:hidden"}`}>
+        <div className={`relative flex size-60 shrink-0 items-center justify-center ${small ? "scale-[0.67]" : "short:scale-[0.67]"}`}>
         <div className="pointer-events-none absolute top-1/2 left-1/2 size-[352px] -translate-1/2 mask-[linear-gradient(to_bottom,white,transparent)] select-none max-[360px]:scale-[0.85]">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <span
@@ -84,6 +96,7 @@ export function HeroArt({ icon: Icon, tone = "primary" }: { icon: LucideIcon; to
         <span className={`absolute size-32 rounded-full blur-2xl motion-safe:animate-breathe ${color}`} />
         <span className={`absolute top-1/2 left-1/2 size-28 rounded-full border motion-safe:animate-ripple ${color}`} style={ring(0)} />
         <Icon className={`relative size-12 ${text}`} strokeWidth={1.75} />
+        </div>
       </div>
     </div>
   );

@@ -20,18 +20,18 @@ const remembered = (platform: PlatformKey) => {
 };
 
 function Screen({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-1 flex-col gap-6 motion-safe:animate-step">{children}</div>;
+  return <div className="flex flex-1 flex-col gap-6 motion-safe:animate-step short:gap-4">{children}</div>;
 }
 
 // every step's buttons take at least the tallest step's room (three buttons and the guide link), so the art
 // stands at the same height on each
 function Bottom({ children }: { children: React.ReactNode }) {
-  return <div className="flex min-h-[244px] flex-col justify-end gap-2">{children}</div>;
+  return <div className="flex min-h-[244px] flex-col justify-end gap-2 tiny:min-h-0">{children}</div>;
 }
 
 export function Title({ title, hint }: { title: string; hint: string }) {
   return (
-    <div className="flex flex-col items-center gap-2 px-3 pt-5 text-center">
+    <div className="flex flex-col items-center gap-2 px-3 pt-5 text-center short:pt-1">
       <h1 className="m-0 text-xl font-bold tracking-tight">{title}</h1>
       {/* two lines' room: a one-line hint doesn't move the art */}
       <p className="m-0 mx-auto min-h-10 max-w-64 text-sm text-muted-foreground">{hint}</p>
@@ -62,11 +62,11 @@ function Qr({ value }: { value: string }) {
   }, [value]);
   // as the cabinet's: white, its corners clear of the code
   return src ? (
-    <div className="size-52 shrink-0 rounded-xl bg-white p-2">
+    <div className="size-52 shrink-0 rounded-xl bg-white p-2 short:size-40 tiny:size-32">
       <img src={src} alt="" className="size-full" />
     </div>
   ) : (
-    <div className="size-52 shrink-0 rounded-xl bg-white/5" />
+    <div className="size-52 shrink-0 rounded-xl bg-white/5 short:size-40 tiny:size-32" />
   );
 }
 

@@ -143,3 +143,7 @@ body {
     --glow-angle: 360deg;
   }
 }
+
+/* screen height: a short phone (an SE, a browser with its bars out) gets smaller art, a very short one none */
+@custom-variant short (@media (max-height: 760px));
+@custom-variant tiny (@media (max-height: 600px));
