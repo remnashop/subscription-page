@@ -38,11 +38,13 @@ Then `docker compose up -d`. Remove the line to go back to the stock page.
 {
   "renewUrl": "https://cabinet.example.com/purchase",
   "botUrl": "https://t.me/your_bot",
+  "supportUrl": "https://t.me/your_support",
   "cabinetUrl": "https://cabinet.example.com",
   "appearance": {
     "brandName": "My VPN",
     "logoUrl": "https://example.com/logo.svg",
     "faviconUrl": "https://example.com/favicon.png",
+    "themeColor": "#12101a",
     "primaryColor": "#22d3ee",
     "shaderEnabled": true,
     "shaderBase": "#12101a",
@@ -51,9 +53,10 @@ Then `docker compose up -d`. Remove the line to go back to the stock page.
 }
 ```
 
-- `renewUrl`, `botUrl`: the buttons on an expired, limited or disabled subscription. Without `renewUrl`, renewing opens the cabinet's purchase page (`cabinetUrl` + `/purchase`); without `botUrl`, the bot button opens the shop's bot, as the cabinet's sign-in knows it.
-- `cabinetUrl`: the web cabinet's address. The page takes the cabinet's look through it (Dashboard → Settings → Appearance → Cabinet): name, logo, accent, shader colors and switch. Only the cabinet's public address shows to customers, never the dashboard's. Add the subscription page's address to the shop's `APP_ORIGINS`, or the browser refuses the request and the page keeps its defaults. A browser that saw the cabinet's look before shows it at once and refreshes it in the background; a first visit waits for the cabinet at most 2 seconds. While the cabinet is down, a returning browser keeps the look from its last visit, a new one gets the defaults.
-- `appearance`: the same fields set by hand; each one set here wins over the cabinet's. Logos are tried in order (yours, the cabinet's, the panel config's) until one loads. The brand name also titles the browser tab, the favicon replaces the tab icon, the shader's base colours the phone's browser bar. A field that isn't a valid colour, link or flag is ignored. A missing shader tone is derived from the base, a missing base from the accent.
+- `renewUrl`: the renew button on an expired or limited subscription; without it, the cabinet's purchase page (`cabinetUrl` + `/purchase`).
+- `botUrl`, `supportUrl`: the bot button under the subscription and the support button in the header. Without them, the shop's own (Dashboard → Settings: the bot and the support link), then for support the panel config's.
+- `cabinetUrl`: the web cabinet's address. It adds an "open the cabinet" button, and the page takes the shop's look and contacts through it (Dashboard → Settings → Appearance → Cabinet): name, logo, accent, shader colors and switch. Only the cabinet's public address shows to customers, never the dashboard's. Add the subscription page's address to the shop's `APP_ORIGINS`, or the browser refuses the request and the page keeps its defaults. A browser that saw the cabinet's look before shows it at once and refreshes it in the background; a first visit waits for the cabinet at most 2 seconds. While the cabinet is down, a returning browser keeps the look and contacts from its last visit, a new one gets the rest of this list. A restricted shop (Dashboard → Access) hides the bot, cabinet and renew buttons, even ones set here, and keeps support; payments switched off hide renewing.
+- `appearance`: the same fields set by hand; each one set here wins over the cabinet's. Logos are tried in order (yours, the cabinet's, the panel config's) until one loads. The brand name also titles the browser tab, the favicon replaces the tab icon, the phone's browser bar takes `themeColor`, else the shader's base. A field that isn't a valid colour, link or flag is ignored. A missing shader tone is derived from the base, a missing base from the accent.
 
 ## Develop
 

@@ -9,6 +9,8 @@ export interface Appearance {
   // every logo the layers name, best first: a later one shows when an earlier fails to load (its host is down)
   logoUrls?: string[];
   faviconUrl?: string | null;
+  // the phone's browser bar; else the shader's base
+  themeColor?: string | null;
   primaryColor?: string | null;
   shaderEnabled?: boolean;
   shaderBase?: string | null;
@@ -56,6 +58,7 @@ export function sanitize(raw: unknown): Appearance {
     brandName: text(look.brandName),
     logoUrl: url(look.logoUrl),
     faviconUrl: url(look.faviconUrl),
+    themeColor: hex(look.themeColor),
     primaryColor: hex(look.primaryColor),
     shaderEnabled: typeof look.shaderEnabled === "boolean" ? look.shaderEnabled : undefined,
     shaderBase: hex(look.shaderBase),
@@ -100,18 +103,6 @@ export async function fetchCabinetAppearance(cabinetUrl: string): Promise<Appear
       // private mode: no memory between visits
     }
     return look;
-  } catch {
-    return null;
-  }
-}
-
-/** The shop's bot, from the cabinet's sign-in methods (public, through its proxy); null when unknown. */
-export async function fetchCabinetBotUrl(cabinetUrl: string): Promise<string | null> {
-  try {
-    const res = await fetch(`${cabinetUrl}/api/auth/methods`, { signal: AbortSignal.timeout(CABINET_TIMEOUT_MS) });
-    if (!res.ok) return null;
-    const { bot_username: username } = await res.json();
-    return typeof username === "string" && /^\w{5,32}$/.test(username) ? `https://t.me/${username}` : null;
   } catch {
     return null;
   }
@@ -167,7 +158,7 @@ export function applyAppearance(look: Appearance) {
     icon.removeAttribute("type");
     icon.href = look.faviconUrl;
   }
-  // the bar matches the shader's base, or the plain canvas without one
-  const bar = look.shaderEnabled === false ? "#111111" : shaderStops(look)[0];
+  // set by hand, else the shader's base, else the plain canvas
+  const bar = look.themeColor ?? (look.shaderEnabled === false ? "#111111" : shaderStops(look)[0]);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bar);
 }

@@ -1,8 +1,9 @@
-import { Ban, Clock, Gauge, MonitorSmartphone, RefreshCw, Send } from "lucide-react";
+import { Ban, Clock, Gauge, LifeBuoy, MonitorSmartphone, RefreshCw, Send, UserRound } from "lucide-react";
 import { useState } from "react";
 
+import type { Links } from "../lib/contacts";
 import { useLang } from "../lib/i18n";
-import { PLATFORM_KEYS, pick, type AppConfig, type Extras, type PlatformKey, type Subscription } from "../lib/panel";
+import { PLATFORM_KEYS, pick, type AppConfig, type PlatformKey, type Subscription } from "../lib/panel";
 import { GlassButton, HeroArt, PulseButton } from "../ui/kit";
 import { Header, LinkField, PanelIcon, SubscriptionCard } from "./parts";
 import { Qr } from "./Wizard";
@@ -33,12 +34,38 @@ function PlatformTiles({ config, onPick, wide = false }: { config: AppConfig; on
   );
 }
 
+/** Where else the customer can go: the cabinet and the bot, those the shop has. Support sits in the header. */
+function ShopLinks({ links }: { links: Links }) {
+  const { t } = useLang();
+  const items = [
+    { href: links.cabinetUrl, icon: UserRound, label: t("cabinet") },
+    { href: links.botUrl, icon: Send, label: t("bot") },
+  ].filter((item): item is typeof item & { href: string } => !!item.href);
+  if (!items.length) return null;
+  return (
+    <div className="flex gap-2">
+      {items.map(({ href, icon: Icon, label }) => (
+        <a
+          key={label}
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          className="flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full border border-glass-border bg-white/[0.03] px-3 text-sm font-semibold text-foreground/90 transition-colors hover:bg-white/[0.06]"
+        >
+          <Icon className="size-4 shrink-0 text-primary" />
+          <span className="truncate">{label}</span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
 /** What a subscription that doesn't work says, and how to fix it. */
-function Inactive({ sub, config, extras }: { sub: Subscription; config: AppConfig; extras: Extras }) {
+function Inactive({ sub, links }: { sub: Subscription; links: Links }) {
   const { t } = useLang();
   const kind = sub.userStatus === "LIMITED" ? "limited" : sub.userStatus === "DISABLED" ? "disabled" : "expired";
   const icon = { expired: Clock, limited: Gauge, disabled: Ban }[kind];
-  const renew = kind !== "disabled" ? extras.renewUrl : undefined;
+  const renew = kind !== "disabled" ? links.renewUrl : undefined;
   return (
     <>
       <HeroArt icon={icon} tone={kind === "disabled" ? "primary" : "warning"} />
@@ -53,13 +80,14 @@ function Inactive({ sub, config, extras }: { sub: Subscription; config: AppConfi
             {t("renew")}
           </PulseButton>
         )}
-        {extras.botUrl && (
-          <GlassButton href={extras.botUrl}>
-            <Send className="size-5" />
-            {t("openBot")}
+        <ShopLinks links={links} />
+        {/* nothing else to do: support, big, besides the header's button */}
+        {!renew && !links.cabinetUrl && !links.botUrl && links.supportUrl && (
+          <GlassButton href={links.supportUrl}>
+            <LifeBuoy className="size-5" />
+            {t("support")}
           </GlassButton>
         )}
-        {!renew && !extras.botUrl && config.brandingSettings.supportUrl && <GlassButton href={config.brandingSettings.supportUrl}>{t("support")}</GlassButton>}
       </div>
     </>
   );
@@ -68,14 +96,14 @@ function Inactive({ sub, config, extras }: { sub: Subscription; config: AppConfi
 export function Home({
   config,
   sub,
-  extras,
+  links,
   here,
   onStart,
   onLang,
 }: {
   config: AppConfig;
   sub: Subscription;
-  extras: Extras;
+  links: Links;
   here: PlatformKey | null;
   onStart: Start;
   onLang: () => void;
@@ -99,6 +127,7 @@ export function Home({
             <SubscriptionCard sub={sub} />
             {active ? (
               <>
+                <ShopLinks links={links} />
                 <div className="flex-1" />
                 {hereName && (
                   <div className="flex flex-col items-center gap-1.5 px-3 text-center">
@@ -120,7 +149,7 @@ export function Home({
                 </div>
               </>
             ) : (
-              <Inactive sub={sub} config={config} extras={extras} />
+              <Inactive sub={sub} links={links} />
             )}
           </>
         )}
@@ -136,6 +165,7 @@ export function Home({
               <span className="text-xs text-muted-foreground">{t("subscriptionLink")}</span>
               <LinkField url={sub.subscriptionUrl} />
             </div>
+            {active && <ShopLinks links={links} />}
           </div>
           <section className="glass-panel flex flex-[1.2] flex-col gap-5 rounded-card p-7">
             {active ? (
@@ -159,7 +189,7 @@ export function Home({
                 )}
               </>
             ) : (
-              <Inactive sub={sub} config={config} extras={extras} />
+              <Inactive sub={sub} links={links} />
             )}
           </section>
         </div>

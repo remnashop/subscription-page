@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { fetchCabinetAppearance, fetchCabinetBotUrl, mergeAppearance, rememberedCabinetAppearance, sanitize, shaderStops, withBranding } from "./appearance";
+import { fetchCabinetAppearance, mergeAppearance, rememberedCabinetAppearance, sanitize, shaderStops, withBranding } from "./appearance";
 
 describe("mergeAppearance", () => {
   it("takes each field from the first layer that has it", () => {
@@ -68,17 +68,5 @@ describe("sanitize", () => {
       logoUrl: "https://x.example/l.svg",
       shaderEnabled: false,
     });
-  });
-});
-
-describe("fetchCabinetBotUrl", () => {
-  it("links the shop's bot from the cabinet's sign-in methods", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ bot_username: "remnashop_bot" })));
-    vi.stubGlobal("fetch", fetchMock);
-    expect(await fetchCabinetBotUrl("https://cabinet.example")).toBe("https://t.me/remnashop_bot");
-    expect(fetchMock.mock.calls[0][0]).toBe("https://cabinet.example/api/auth/methods");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ bot_username: null }))));
-    expect(await fetchCabinetBotUrl("https://cabinet.example")).toBeNull();
-    vi.unstubAllGlobals();
   });
 });

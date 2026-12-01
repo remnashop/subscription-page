@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   applyAppearance,
   fetchCabinetAppearance,
-  fetchCabinetBotUrl,
   mergeAppearance,
   rememberedCabinetAppearance,
   sanitize,
@@ -12,6 +11,7 @@ import {
   withBranding,
   type Appearance,
 } from "./lib/appearance";
+import { fetchContacts, rememberedContacts, resolveLinks, type Contacts } from "./lib/contacts";
 import { detectPlatform } from "./lib/guide";
 import { initialLang, LangContext, saveLang, translator } from "./lib/i18n";
 import type { AppConfig, Extras, PlatformKey, Subscription } from "./lib/panel";
@@ -44,6 +44,7 @@ export function App({ boot }: { boot: Boot }) {
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [extras, setExtras] = useState<Extras>({});
   const [look, setLook] = useState<Appearance | null>(null);
+  const [contacts, setContacts] = useState<Contacts | null>(null);
   const [failed, setFailed] = useState(false);
   const [lang, setLang] = useState("en");
   const [wizard, setWizard] = useState<{ platform: PlatformKey; here: boolean } | null>(null);
@@ -66,8 +67,9 @@ export function App({ boot }: { boot: Boot }) {
         setLook(merged);
       };
       if (!e.cabinetUrl) return show(null);
-      // the shop's bot unless a link of its own is set
-      if (!e.botUrl) void fetchCabinetBotUrl(e.cabinetUrl).then((botUrl) => botUrl && setExtras((x) => ({ ...x, botUrl })));
+      // the shop's contacts and whether it is open: remembered at once, fresh when they come
+      setContacts(rememberedContacts());
+      void fetchContacts(e.cabinetUrl).then((fresh) => fresh && setContacts(fresh));
       // a remembered look shows at once and the fresh one replaces it; a first visit waits for the cabinet (2 s at most)
       const remembered = rememberedCabinetAppearance();
       if (remembered) show(remembered);
@@ -89,7 +91,13 @@ export function App({ boot }: { boot: Boot }) {
     saveLang(next);
   };
 
-  const branded = look && withBranding(config ?? bareConfig(lang), look);
+  const links = resolveLinks(extras, contacts, config?.brandingSettings.supportUrl);
+  // the header's support button takes the link remnashop.json or the shop names over the panel's
+  const brand = (c: AppConfig, l: Appearance) => {
+    const out = withBranding(c, l);
+    return { ...out, brandingSettings: { ...out.brandingSettings, supportUrl: links.supportUrl } };
+  };
+  const branded = look && brand(config ?? bareConfig(lang), look);
   const errorScreen = (icon: typeof SearchX, title: string, hint: string) =>
     branded && (
       <>
@@ -103,10 +111,17 @@ export function App({ boot }: { boot: Boot }) {
   else if (failed) body = errorScreen(CircleAlert, ctx.t("subscription"), ctx.t("loadError"));
   else if (!config || !look) body = null;
   else if (wizard)
-    body = <Wizard key={`${wizard.platform}-${wizard.here}`} config={withBranding(config, look)} sub={boot.sub} {...wizard} onExit={() => setWizard(null)} onLang={cycleLang} />;
+    body = <Wizard key={`${wizard.platform}-${wizard.here}`} config={brand(config, look)} sub={boot.sub} {...wizard} onExit={() => setWizard(null)} onLang={cycleLang} />;
   else
     body = (
-      <Home config={withBranding(config, look)} sub={boot.sub} extras={extras} here={here} onStart={(platform, h) => setWizard({ platform, here: h })} onLang={cycleLang} />
+      <Home
+        config={brand(config, look)}
+        sub={boot.sub}
+        links={links}
+        here={here}
+        onStart={(platform, h) => setWizard({ platform, here: h })}
+        onLang={cycleLang}
+      />
     );
 
   return (

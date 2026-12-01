@@ -62,6 +62,7 @@ export interface Subscription {
 export interface Extras {
   renewUrl?: string;
   botUrl?: string;
+  supportUrl?: string;
   // the web cabinet whose look to take, e.g. https://cabinet.example.com
   cabinetUrl?: string;
   // set here, it wins over the cabinet's
@@ -95,6 +96,7 @@ export async function loadExtras(): Promise<Extras> {
       // the cabinet's purchase page unless a link of its own is set
       renewUrl: absoluteUrl(raw.renewUrl) ?? (cabinetUrl && `${cabinetUrl}/purchase`),
       botUrl: absoluteUrl(raw.botUrl),
+      supportUrl: absoluteUrl(raw.supportUrl),
       appearance: raw.appearance,
     };
   } catch {
