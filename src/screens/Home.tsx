@@ -1,4 +1,4 @@
-import { Ban, Clock, Gauge, LifeBuoy, MonitorSmartphone, RefreshCw, Send, UserRound } from "lucide-react";
+import { Ban, Clock, Gauge, Headset, MonitorSmartphone, RefreshCw, Send, UserRound } from "lucide-react";
 import { useState } from "react";
 
 import type { Links } from "../lib/contacts";
@@ -85,7 +85,7 @@ function Inactive({ sub, links }: { sub: Subscription; links: Links }) {
         {/* nothing else to do: support, big, besides the header's button */}
         {!renew && !links.cabinetUrl && !links.botUrl && links.supportUrl && (
           <GlassButton href={links.supportUrl}>
-            <LifeBuoy className="size-5" />
+            <Headset className="size-5" />
             {t("support")}
           </GlassButton>
         )}

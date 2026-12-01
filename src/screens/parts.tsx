@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Copy, Headphones, Languages, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, Copy, Headset, Languages, ShieldCheck } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { useLang } from "../lib/i18n";
@@ -89,7 +89,7 @@ export function Header({
         )}
         {brand.supportUrl && (
           <IconButton label={t("support")} href={brand.supportUrl}>
-            <Headphones className="size-[18px]" />
+            <Headset className="size-[18px]" />
           </IconButton>
         )}
       </div>
