@@ -1,5 +1,5 @@
-import { CircleAlert, SearchX } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { CircleAlert, Headset, SearchX } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
   applyAppearance,
@@ -18,7 +18,7 @@ import type { AppConfig, Extras, PlatformKey, Subscription } from "./lib/panel";
 import { Home } from "./screens/Home";
 import { Header } from "./screens/parts";
 import { Wizard } from "./screens/Wizard";
-import { HeroArt } from "./ui/kit";
+import { HeroArt, PulseButton } from "./ui/kit";
 import { ShaderBackground } from "./ui/ShaderBackground";
 
 export interface Boot {
@@ -27,12 +27,13 @@ export interface Boot {
   extras: Promise<Extras>;
 }
 
-function Centered({ icon, title, hint }: { icon: typeof SearchX; title: string; hint: string }) {
+function Centered({ icon, title, hint, children }: { icon: typeof SearchX; title: string; hint: string; children?: ReactNode }) {
   return (
     // the wizard's order: the words on top, the art fills the room under them
     <div className="flex flex-1 flex-col items-center gap-2 pt-5 text-center short:pt-1">
       <span className="text-xl font-bold">{title}</span>
       <span className="max-w-sm text-sm leading-relaxed text-muted-foreground">{hint}</span>
+      {children && <div className="mt-3 flex w-full max-w-xs flex-col">{children}</div>}
       <HeroArt icon={icon} tone="warning" />
     </div>
   );
@@ -105,16 +106,29 @@ export function App({ boot }: { boot: Boot }) {
     return { ...out, brandingSettings: { ...out.brandingSettings, supportUrl: links.supportUrl } };
   };
   const branded = look && brand(config ?? bareConfig(lang), look);
-  const errorScreen = (icon: typeof SearchX, title: string, hint: string) =>
+  const errorScreen = (icon: typeof SearchX, title: string, hint: string, action?: ReactNode) =>
     branded && (
       <>
         <Header config={branded} onLang={cycleLang} />
-        <Centered icon={icon} title={title} hint={hint} />
+        <Centered icon={icon} title={title} hint={hint}>
+          {action}
+        </Centered>
       </>
     );
 
   let body;
-  if (!boot.sub) body = errorScreen(SearchX, ctx.t("notFound"), ctx.t("notFoundHint"));
+  if (!boot.sub)
+    body = errorScreen(
+      SearchX,
+      ctx.t("notFound"),
+      ctx.t("notFoundHint"),
+      links.supportUrl && (
+        <PulseButton href={links.supportUrl}>
+          <Headset className="size-5" />
+          {ctx.t("support")}
+        </PulseButton>
+      ),
+    );
   else if (failed) body = errorScreen(CircleAlert, ctx.t("subscription"), ctx.t("loadError"));
   else if (!config || !look) body = null;
   else if (wizard)
