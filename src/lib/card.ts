@@ -56,6 +56,11 @@ export function cardAlert(sub: Subscription, now: Date): Alert {
   return days === "error" || traffic === "error" ? "error" : (days ?? traffic);
 }
 
+/** The color a subscription that doesn't work shows outside its card: the card's alert, grey when switched off. */
+export function inactiveTone(sub: Subscription, now: Date): "error" | "warning" | "muted" {
+  return cardAlert(sub, now) ?? "muted";
+}
+
 /** What the strip at the card's foot says, the worst first; null: nothing wrong, no strip. */
 export function cardNotice(sub: Subscription, now: Date): Notice | null {
   if (sub.userStatus === "DISABLED") return "disabled";

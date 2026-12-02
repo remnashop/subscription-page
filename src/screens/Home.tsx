@@ -1,7 +1,6 @@
-import { Ban, Clock, Gauge, Headset, MonitorSmartphone, RefreshCw, Send, Unplug, UserRound } from "lucide-react";
+import { MonitorSmartphone, Send, Unplug, UserRound } from "lucide-react";
 import { useState } from "react";
 
-import { inactiveHint } from "../lib/card";
 import type { Links } from "../lib/contacts";
 import { useLang } from "../lib/i18n";
 import { PLATFORM_KEYS, pick, type AppConfig, type PlatformKey, type Subscription } from "../lib/panel";
@@ -82,39 +81,6 @@ function ShopLinks({ links }: { links: Links }) {
   );
 }
 
-/** What a subscription that doesn't work says, and how to fix it. */
-function Inactive({ sub, links }: { sub: Subscription; links: Links }) {
-  const { t } = useLang();
-  const kind = sub.userStatus === "LIMITED" ? "limited" : sub.userStatus === "DISABLED" ? "disabled" : "expired";
-  const icon = { expired: Clock, limited: Gauge, disabled: Ban }[kind];
-  const renew = kind !== "disabled" ? links.renewUrl : undefined;
-  return (
-    <>
-      <HeroArt icon={icon} tone={kind === "disabled" ? "primary" : "warning"} small />
-      <div className="flex flex-col items-center gap-2 px-3 text-center">
-        <span className="text-xl font-bold tracking-tight">{t(`${kind}Title`)}</span>
-        <span className="mx-auto max-w-64 text-sm text-muted-foreground">{t(inactiveHint(kind, links.canBuy))}</span>
-      </div>
-      <div className="flex flex-col gap-2">
-        {renew && (
-          <PulseButton href={renew}>
-            <RefreshCw className="size-5" />
-            {t("renew")}
-          </PulseButton>
-        )}
-        <ShopLinks links={links} />
-        {/* nothing else to do: support, big, besides the header's button */}
-        {!renew && !links.cabinetUrl && !links.botUrl && links.supportUrl && (
-          <GlassButton href={links.supportUrl}>
-            <Headset className="size-5" />
-            {t("support")}
-          </GlassButton>
-        )}
-      </div>
-    </>
-  );
-}
-
 export function Home({
   config,
   sub,
@@ -174,7 +140,11 @@ export function Home({
                 </div>
               </>
             ) : (
-              <Inactive sub={sub} links={links} />
+              // the card's strip already names the reason: the steps alone
+              <div className="flex flex-1 flex-col justify-end gap-4">
+                <DesktopInactive sub={sub} links={links} status={false} />
+                <ShopLinks links={links} />
+              </div>
             )}
           </>
         )}
@@ -202,9 +172,15 @@ export function Home({
           <section className="glass-panel flex flex-[1.2] flex-col gap-5 rounded-card p-7">
             {active ? (
               <>
-                <div className="flex flex-col gap-1.5">
-                  <h2 className="m-0 text-xl font-bold tracking-tight">{t("pickTitle")}</h2>
-                  <p className="m-0 text-sm text-muted-foreground">{t("pickHint")}</p>
+                {/* the inactive block's status row, in the accent */}
+                <div className="flex items-start gap-4">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+                    <Unplug className="size-6" strokeWidth={1.75} />
+                  </span>
+                  <div className="flex flex-col gap-1">
+                    <h2 className="m-0 text-xl font-bold tracking-tight">{t("pickTitle")}</h2>
+                    <p className="m-0 text-sm text-muted-foreground">{t("pickHint")}</p>
+                  </div>
                 </div>
                 <DeviceTiles config={config} wide onPick={(key) => onStart(key, key === here)} />
                 {hereName && (
