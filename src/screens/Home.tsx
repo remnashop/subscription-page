@@ -1,4 +1,4 @@
-import { Ban, Clock, Gauge, Headset, MonitorSmartphone, RefreshCw, Send, UserRound } from "lucide-react";
+import { Ban, Clock, Gauge, Headset, MonitorSmartphone, RefreshCw, Send, Unplug, UserRound } from "lucide-react";
 import { useState } from "react";
 
 import type { Links } from "../lib/contacts";
@@ -53,7 +53,10 @@ function DeviceTiles({ config, onPick, wide = false }: { config: AppConfig; onPi
   );
 }
 
-/** Where else the customer can go: the cabinet and the bot, those the shop has. Support sits in the header. */
+/**
+ * Where else the customer can go: the cabinet and the bot, those the shop has, as quiet links under the main buttons.
+ * Support sits in the header.
+ */
 function ShopLinks({ links }: { links: Links }) {
   const { t } = useLang();
   const items = [
@@ -63,18 +66,15 @@ function ShopLinks({ links }: { links: Links }) {
   ].filter((item): item is typeof item & { href: string } => !!item.href);
   if (!items.length) return null;
   return (
-    <div className="flex gap-2">
-      {items.map(({ href, icon: Icon, label, alone }) => (
-        <a
-          key={label}
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          className="flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full border border-glass-border bg-white/[0.03] px-3 text-sm font-semibold text-foreground/90 transition-colors hover:bg-white/[0.06]"
-        >
-          <Icon className="size-4 shrink-0 text-primary" />
-          <span className="truncate">{items.length === 1 ? alone : label}</span>
-        </a>
+    <div className="flex items-center justify-center gap-2 text-sm font-semibold text-muted-foreground">
+      {items.map(({ href, icon: Icon, label, alone }, i) => (
+        <span key={label} className="flex items-center gap-2">
+          {i > 0 && <span className="text-muted-foreground/50">·</span>}
+          <a href={href} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 py-1 transition-colors hover:text-foreground">
+            <Icon className="size-4 shrink-0" />
+            {items.length === 1 ? alone : label}
+          </a>
+        </span>
       ))}
     </div>
   );
@@ -149,8 +149,8 @@ export function Home({
             <SubscriptionCard sub={sub} logoUrl={config.brandingSettings.logoUrls?.[0]} />
             {active ? (
               <>
-                <ShopLinks links={links} />
-                <div className="flex-1" />
+                {/* the cabinet's connect start: the art fills the room between the card and the buttons */}
+                <HeroArt icon={Unplug} small />
                 {hereName && (
                   <div className="flex flex-col items-center gap-2 px-3 text-center">
                     <span className="text-xl font-bold tracking-tight">{t("setupOn", { device: hereName })}</span>
@@ -168,6 +168,7 @@ export function Home({
                     <MonitorSmartphone className="size-5" />
                     {t("otherDevice")}
                   </GlassButton>
+                  <ShopLinks links={links} />
                 </div>
               </>
             ) : (
