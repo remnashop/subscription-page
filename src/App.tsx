@@ -29,16 +29,19 @@ export interface Boot {
 
 function Centered({ icon, title, hint, children }: { icon: typeof SearchX; title: string; hint: string; children?: ReactNode }) {
   return (
-    // the wizard's order: the words on top, the art fills the room under them
+    // the art and the words as one block, a little above the middle
     <div className="flex flex-1 flex-col items-center pt-5 text-center short:pt-1">
-      {/* less room above the art than under the words: the pair sits a little above the middle */}
-      <div className="flex-[0.4]" />
-      <HeroArt icon={icon} tone="warning" />
-      <div className="flex flex-1 flex-col items-center gap-2">
+      <div className="flex-[0.6]" />
+      {/* a plain box, so the art keeps its own size instead of filling the room */}
+      <div>
+        <HeroArt icon={icon} tone="warning" />
+      </div>
+      <div className="flex flex-col items-center gap-2">
         <span className="text-xl font-bold">{title}</span>
         <span className="max-w-sm text-sm leading-relaxed text-muted-foreground">{hint}</span>
         {children && <div className="mt-3 flex w-full max-w-xs flex-col">{children}</div>}
       </div>
+      <div className="flex-1" />
     </div>
   );
 }
