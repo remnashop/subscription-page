@@ -151,7 +151,7 @@ export function Home({
       </div>
 
       {/* computer: the subscription, its QR and link on the left; the devices to set up on the right */}
-      <div className="hidden flex-col gap-7 lg:flex">
+      <div className="hidden flex-col gap-6 lg:flex">
         <Header config={config} onLang={onLang} />
         <div className="flex items-start gap-5">
           <div className="flex flex-1 flex-col gap-5">

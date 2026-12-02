@@ -4,14 +4,12 @@ import type { Links } from "../lib/contacts";
 import { inactiveHint, inactiveTone } from "../lib/card";
 import { useLang } from "../lib/i18n";
 import type { Subscription } from "../lib/panel";
-import { PulseButton } from "../ui/kit";
+import { LINK_CHIP, PulseButton } from "../ui/kit";
 
 type Kind = "expired" | "limited" | "disabled";
 // the card's colors: its alert, grey when switched off
 const DISC = { error: "bg-error/15 text-error", warning: "bg-warning/15 text-warning", muted: "bg-white/10 text-muted-foreground" };
 const ICON: Record<Kind, LucideIcon> = { expired: Clock, limited: Gauge, disabled: Ban };
-const CHIP =
-  "flex h-8 items-center gap-1.5 rounded-full border border-primary/35 bg-primary/15 px-3 text-sm font-medium text-primary transition-colors hover:bg-primary/20";
 
 interface Step {
   text: string;
@@ -58,17 +56,17 @@ export function DesktopInactive({ sub, links, status = true }: { sub: Subscripti
           </div>
         </div>
       )}
-      <div className="flex flex-col gap-4 rounded-2xl bg-black/[0.22] p-5 short:gap-3 short:p-4">
+      <div className="flex flex-col gap-4 rounded-3xl bg-black/[0.22] p-5 short:gap-3 short:p-4">
         <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t(toSupport ? "whatToDo" : "howToRenew")}</span>
         {steps.map((step, i) => (
           <div key={i} className="flex gap-3">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-xs font-bold">{i + 1}</span>
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-sm font-bold">{i + 1}</span>
             <div className="flex min-w-0 flex-col gap-2 pt-1">
               <span className="text-sm">{step.text}</span>
               {step.links && (
                 <div className="flex flex-wrap gap-2">
                   {step.links.map(({ href, icon: LinkIcon, label }) => (
-                    <a key={label} href={href} target="_blank" rel="noreferrer" className={CHIP}>
+                    <a key={label} href={href} target="_blank" rel="noreferrer" className={LINK_CHIP}>
                       <LinkIcon className="size-4" />
                       {label}
                     </a>

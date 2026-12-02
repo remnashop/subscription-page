@@ -100,7 +100,7 @@ function StepCard({ block, sub, svg }: { block: PanelBlock; sub: Subscription; s
         <PanelIcon svg={block.svgIconKey ? svg[block.svgIconKey] : undefined} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span className="text-base font-semibold">{pick(block.title, lang)}</span>
+        <span className="text-base font-bold">{pick(block.title, lang)}</span>
         <span className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">{pick(block.description, lang)}</span>
         {block.buttons.length > 0 && (
           <div className="mt-1.5 flex flex-wrap gap-2">
@@ -117,11 +117,9 @@ function StepCard({ block, sub, svg }: { block: PanelBlock; sub: Subscription; s
 function StepButton({ button, sub }: { button: PanelButton; sub: Subscription }) {
   const { t, lang } = useLang();
   const [copied, copy] = useCopy(sub.subscriptionUrl);
-  const className =
-    "flex h-9 items-center gap-1.5 rounded-full border border-primary/35 bg-primary/15 px-3.5 text-sm font-medium text-primary hover:bg-primary/20";
   if (button.type === "copyButton") {
     return (
-      <button type="button" onClick={copy} className={className}>
+      <button type="button" onClick={copy} className={LINK_CHIP}>
         {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
         {copied ? t("copied") : pick(button.text, lang)}
       </button>
@@ -129,7 +127,7 @@ function StepButton({ button, sub }: { button: PanelButton; sub: Subscription })
   }
   const href = button.type === "subscriptionLink" ? deepLink(button.link, sub.subscriptionUrl) : button.link;
   return (
-    <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className={className}>
+    <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className={LINK_CHIP}>
       {pick(button.text, lang)}
     </a>
   );
@@ -142,7 +140,7 @@ function Stages({ platform, here, name, stage, onPick }: { platform: string; her
   const { t } = useLang();
   const at = STAGES.indexOf(stage as (typeof STAGES)[number]);
   return (
-    <div className="glass-panel flex flex-col gap-4 rounded-card p-6">
+    <div className="glass-panel flex flex-col gap-4 rounded-card p-5">
       <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{here ? t("setupHere") : t("setupOn", { device: platform })}</span>
       {STAGES.map((key, i) => (
         <button key={key} type="button" onClick={() => onPick(key)} className="flex items-center gap-3 text-left">
@@ -216,7 +214,7 @@ export function Wizard({
             </div>
           )}
         </div>
-        <div className="flex flex-1 flex-col gap-6 short:gap-4 lg:flex-[1.4] lg:glass-panel lg:rounded-card lg:p-7">{body}</div>
+        <div className="flex flex-1 flex-col gap-6 short:gap-4 lg:flex-[1.2] lg:glass-panel lg:rounded-card lg:p-7">{body}</div>
       </div>
     </Screen>
   );

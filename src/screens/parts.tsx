@@ -54,7 +54,7 @@ export function Header({ config, onLang, title, onBack }: { config: AppConfig; o
           type="button"
           onClick={onBack}
           aria-label="←"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white/[0.06]"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white/[0.06]"
         >
           <ChevronLeft className="size-5" />
         </button>
