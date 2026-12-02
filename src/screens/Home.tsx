@@ -179,29 +179,33 @@ export function Home({
         )}
       </div>
 
-      {/* computer: the subscription beside a QR code that opens this page on a phone */}
+      {/* computer: the subscription, its QR and link on the left; the devices to set up on the right */}
       <div className="hidden flex-col gap-7 lg:flex">
         <Header config={config} onLang={onLang} />
         <div className="flex items-start gap-5">
           <div className="flex flex-1 flex-col gap-5">
             <SubscriptionCard sub={sub} logoUrl={config.brandingSettings.logoUrls?.[0]} />
+            {/* the page's address: a phone's camera opens this page, a VPN app's scanner takes the subscription from it */}
+            {active && (
+              <div className="glass-panel flex items-center gap-5 rounded-card p-5">
+                <Qr value={window.location.href} size="size-36" />
+                <div className="flex flex-1 flex-col gap-1.5">
+                  <h2 className="m-0 text-base font-bold">{t("scanTitle")}</h2>
+                  <p className="m-0 text-xs leading-relaxed text-muted-foreground">{t("scanHint")}</p>
+                </div>
+              </div>
+            )}
             <LinkField url={sub.subscriptionUrl} />
             <ShopLinks links={links} />
           </div>
           <section className="glass-panel flex flex-[1.2] flex-col gap-5 rounded-card p-7">
             {active ? (
               <>
-                <div className="flex items-center gap-6">
-                  <Qr value={window.location.href} />
-                  <div className="flex flex-1 flex-col gap-2">
-                    <h2 className="m-0 text-xl font-bold">{t("scanTitle")}</h2>
-                    <p className="m-0 text-sm leading-relaxed text-muted-foreground">{t("scanHint")}</p>
-                  </div>
+                <div className="flex flex-col gap-1.5">
+                  <h2 className="m-0 text-xl font-bold tracking-tight">{t("pickTitle")}</h2>
+                  <p className="m-0 text-sm text-muted-foreground">{t("pickHint")}</p>
                 </div>
-                <div className="flex flex-col gap-2">
-                  <span className="text-xs text-muted-foreground">{t("orPick")}</span>
-                  <DeviceTiles config={config} wide onPick={(key) => onStart(key, key === here)} />
-                </div>
+                <DeviceTiles config={config} wide onPick={(key) => onStart(key, key === here)} />
                 {hereName && (
                   <PulseButton onClick={() => onStart(here!, true)}>
                     <PanelIcon svg={config.svgLibrary[config.platforms[here!]!.svgIconKey ?? ""]} />

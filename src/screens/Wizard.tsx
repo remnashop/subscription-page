@@ -55,18 +55,19 @@ function StoreButton({ button, primary, named, here }: { button: PanelButton; pr
   return primary ? <PulseButton {...props}>{content}</PulseButton> : <GlassButton {...props}>{content}</GlassButton>;
 }
 
-function Qr({ value }: { value: string }) {
+// size: its own on desktop; on a phone's step it shrinks with the screen's height
+function Qr({ value, size = "size-52 short:size-40 tiny:size-32" }: { value: string; size?: string }) {
   const [src, setSrc] = useState("");
   useEffect(() => {
     void QRCode.toDataURL(value, { margin: 1, width: 400 }).then(setSrc);
   }, [value]);
   // as the cabinet's: white, its corners clear of the code
   return src ? (
-    <div className="size-52 shrink-0 rounded-xl bg-white p-2 short:size-40 tiny:size-32">
+    <div className={`${size} shrink-0 rounded-xl bg-white p-2`}>
       <img src={src} alt="" className="size-full" />
     </div>
   ) : (
-    <div className="size-52 shrink-0 rounded-xl bg-white/5 short:size-40 tiny:size-32" />
+    <div className={`${size} shrink-0 rounded-xl bg-white/5`} />
   );
 }
 
