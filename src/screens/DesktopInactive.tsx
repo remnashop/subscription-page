@@ -39,7 +39,7 @@ export function DesktopInactive({ sub, links }: { sub: Subscription; links: Link
         ]
       : [
           ...(places.length
-            ? [{ text: t(places.length > 1 ? "stepOpenBoth" : places[0].icon === Send ? "stepOpenBot" : "stepOpenCabinet"), links: places }]
+            ? [{ text: t(places.length > 1 ? "stepOpenBoth" : links.botUrl ? "stepOpenBot" : "stepOpenCabinet"), links: places }]
             : []),
           // "there" is the cabinet or the bot of step one; without them, the button under the steps
           { text: t(!places.length ? "stepRenewBelow" : kind === "limited" ? "stepRenewLimited" : "stepRenew") },
