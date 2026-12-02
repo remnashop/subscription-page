@@ -36,7 +36,7 @@ function Centered({ icon, title, hint, children }: { icon: typeof SearchX; title
       <div>
         <HeroArt icon={icon} tone="warning" />
       </div>
-      <div className="flex flex-col items-center gap-2">
+      <div className="flex flex-col items-center gap-2 lg:mt-10">
         <span className="text-xl font-bold">{title}</span>
         <span className="max-w-sm text-sm leading-relaxed text-muted-foreground">{hint}</span>
         {children && <div className="mt-3 flex w-full max-w-xs flex-col">{children}</div>}
