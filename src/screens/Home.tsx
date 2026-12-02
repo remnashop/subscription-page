@@ -81,7 +81,8 @@ function ShopLinks({ links }: { links: Links }) {
 }
 
 /** What a subscription that doesn't work says, and how to fix it. */
-function Inactive({ sub, links }: { sub: Subscription; links: Links }) {
+// withLinks false: the cabinet and bot links stand elsewhere (on desktop, always under the link field)
+function Inactive({ sub, links, withLinks = true }: { sub: Subscription; links: Links; withLinks?: boolean }) {
   const { t } = useLang();
   const kind = sub.userStatus === "LIMITED" ? "limited" : sub.userStatus === "DISABLED" ? "disabled" : "expired";
   const icon = { expired: Clock, limited: Gauge, disabled: Ban }[kind];
@@ -100,7 +101,7 @@ function Inactive({ sub, links }: { sub: Subscription; links: Links }) {
             {t("renew")}
           </PulseButton>
         )}
-        <ShopLinks links={links} />
+        {withLinks && <ShopLinks links={links} />}
         {/* nothing else to do: support, big, besides the header's button */}
         {!renew && !links.cabinetUrl && !links.botUrl && links.supportUrl && (
           <GlassButton href={links.supportUrl}>
@@ -185,7 +186,7 @@ export function Home({
           <div className="flex flex-1 flex-col gap-5">
             <SubscriptionCard sub={sub} logoUrl={config.brandingSettings.logoUrls?.[0]} />
             <LinkField url={sub.subscriptionUrl} />
-            {active && <ShopLinks links={links} />}
+            <ShopLinks links={links} />
           </div>
           <section className="glass-panel flex flex-[1.2] flex-col gap-5 rounded-card p-7">
             {active ? (
@@ -209,7 +210,7 @@ export function Home({
                 )}
               </>
             ) : (
-              <Inactive sub={sub} links={links} />
+              <Inactive sub={sub} links={links} withLinks={false} />
             )}
           </section>
         </div>
