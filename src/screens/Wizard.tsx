@@ -1,6 +1,6 @@
 import { ArrowRight, Check, CircleCheck, CircleFadingPlus, CloudUpload, Copy, ListChecks, Plus } from "lucide-react";
 import QRCode from "qrcode";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { addButton, chooseApp, deepLink, installLinks, splitBlocks } from "../lib/guide";
 import { useLang } from "../lib/i18n";
@@ -114,6 +114,31 @@ function StepButton({ button, sub }: { button: PanelButton; sub: Subscription })
   );
 }
 
+const STAGES = ["app", "add", "done"] as const;
+
+/** The computer's list of the guide's stages: the ones behind ticked, the current one in the accent; any can be opened. */
+function Stages({ name, stage, onPick }: { name: string; stage: Stage; onPick: (stage: Stage) => void }) {
+  const { t } = useLang();
+  const at = STAGES.indexOf(stage as (typeof STAGES)[number]);
+  return (
+    <div className="glass-panel flex flex-col gap-4 rounded-card p-6">
+      <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{name}</span>
+      {STAGES.map((key, i) => (
+        <button key={key} type="button" onClick={() => onPick(key)} className="flex items-center gap-3 text-left">
+          <span
+            className={`flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+              i === at ? "bg-primary text-primary-foreground" : i < at ? "bg-primary/15 text-primary" : "bg-white/[0.08] text-muted-foreground"
+            }`}
+          >
+            {i < at ? <Check className="size-4" /> : i + 1}
+          </span>
+          <span className={`text-sm ${i === at ? "font-bold" : "text-muted-foreground"}`}>{t(`${key}Title`)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function Wizard({
   config,
   sub,
@@ -150,12 +175,34 @@ export function Wizard({
     </button>
   );
 
+  // a computer: the stages on the left, the QR to go on with a phone under them, the step on the right
+  const wrap = (body: ReactNode) => (
+    <Screen>
+      {header}
+      <div className="flex flex-1 gap-5 lg:flex-none lg:items-start">
+        <div className="hidden flex-1 flex-col gap-5 lg:flex">
+          {app && <Stages name={app.name} stage={stage} onPick={setStage} />}
+          {/* the add step shows the subscription's own QR: one code on screen */}
+          {!(stage === "add" && !here) && (
+            <div className="glass-panel flex items-center gap-5 rounded-card p-5">
+              <Qr value={window.location.href} size="size-28" />
+              <div className="flex flex-1 flex-col gap-1.5">
+                <h2 className="m-0 text-base font-bold">{t("scanTitle")}</h2>
+                <p className="m-0 text-xs leading-relaxed text-muted-foreground">{t("scanHint")}</p>
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="flex flex-1 flex-col gap-6 short:gap-4 lg:flex-[1.4] lg:glass-panel lg:rounded-card lg:p-7">{body}</div>
+      </div>
+    </Screen>
+  );
+
   if (!app) {
-    return (
-      <Screen>
-        {header}
+    return wrap(
+      <>
         <Title title={pick(config.platforms[platform]?.displayName, lang) || platform} hint={t("noApps")} />
-      </Screen>
+      </>,
     );
   }
 
@@ -164,23 +211,21 @@ export function Wizard({
   const add = addButton(blocks.add);
 
   if (stage === "steps") {
-    return (
-      <Screen>
-        {header}
+    return wrap(
+      <>
         <Title title={app.name} hint={t("allSteps")} />
         <div className="flex flex-col gap-3">
           {app.blocks.map((block, i) => (
             <StepCard key={i} block={block} sub={sub} svg={config.svgLibrary} />
           ))}
         </div>
-      </Screen>
+      </>,
     );
   }
 
   if (stage === "app") {
-    return (
-      <Screen>
-        {header}
+    return wrap(
+      <>
         <Title title={t("appTitle")} hint={t(here ? "appHint" : "appHintOther", { app: app.name })} />
         <HeroArt icon={CloudUpload} />
         <Bottom>
@@ -214,14 +259,13 @@ export function Wizard({
           </GlassButton>
           {allSteps}
         </Bottom>
-      </Screen>
+      </>,
     );
   }
 
   if (stage === "add") {
-    return (
-      <Screen>
-        {header}
+    return wrap(
+      <>
         <Title title={t("addTitle")} hint={t(here && add ? "addHint" : "addHintOther", { app: app.name })} />
         {here ? (
           <HeroArt icon={CircleFadingPlus} />
@@ -254,13 +298,12 @@ export function Wizard({
           </GlassButton>
           {allSteps}
         </Bottom>
-      </Screen>
+      </>,
     );
   }
 
-  return (
-    <Screen>
-      {header}
+  return wrap(
+    <>
       <Title title={t("doneTitle")} hint={blocks.done[0] ? pick(blocks.done[0].description, lang) : t("doneHint", { app: app.name })} />
       <HeroArt icon={CircleCheck} tone="success" />
       <Bottom>
@@ -270,7 +313,7 @@ export function Wizard({
         </PulseButton>
         {allSteps}
       </Bottom>
-    </Screen>
+    </>,
   );
 }
 

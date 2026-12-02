@@ -156,11 +156,7 @@ export function App({ boot }: { boot: Boot }) {
     <LangContext.Provider value={ctx}>
       {look && look.shaderEnabled !== false && <ShaderBackground stops={shaderStops(look)} />}
       <div className="relative min-h-dvh">
-        <main
-          className={`mx-auto flex min-h-dvh w-full flex-col px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] ${
-            wizard ? "max-w-md" : "max-w-md lg:max-w-5xl lg:pt-8"
-          }`}
-        >
+        <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] lg:max-w-5xl lg:pt-8">
           {body}
         </main>
       </div>
