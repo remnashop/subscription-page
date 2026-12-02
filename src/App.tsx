@@ -30,11 +30,15 @@ export interface Boot {
 function Centered({ icon, title, hint, children }: { icon: typeof SearchX; title: string; hint: string; children?: ReactNode }) {
   return (
     // the wizard's order: the words on top, the art fills the room under them
-    <div className="flex flex-1 flex-col items-center gap-2 pt-5 text-center short:pt-1">
-      <span className="text-xl font-bold">{title}</span>
-      <span className="max-w-sm text-sm leading-relaxed text-muted-foreground">{hint}</span>
-      {children && <div className="mt-3 flex w-full max-w-xs flex-col">{children}</div>}
+    <div className="flex flex-1 flex-col items-center pt-5 text-center short:pt-1">
+      {/* the room above the words matches the room under the art, so the two sit together in the middle */}
+      <div className="flex flex-1 flex-col items-center justify-end gap-2">
+        <span className="text-xl font-bold">{title}</span>
+        <span className="max-w-sm text-sm leading-relaxed text-muted-foreground">{hint}</span>
+        {children && <div className="mt-3 flex w-full max-w-xs flex-col">{children}</div>}
+      </div>
       <HeroArt icon={icon} tone="warning" />
+      <div className="flex-1" />
     </div>
   );
 }
