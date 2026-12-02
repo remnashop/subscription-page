@@ -57,13 +57,14 @@ function DeviceTiles({ config, onPick, wide = false }: { config: AppConfig; onPi
 function ShopLinks({ links }: { links: Links }) {
   const { t } = useLang();
   const items = [
-    { href: links.cabinetUrl, icon: UserRound, label: t("cabinet") },
-    { href: links.botUrl, icon: Send, label: t("bot") },
+    // alone in the row, a button says what it does
+    { href: links.cabinetUrl, icon: UserRound, label: t("cabinet"), alone: t("openCabinet") },
+    { href: links.botUrl, icon: Send, label: t("bot"), alone: t("openBot") },
   ].filter((item): item is typeof item & { href: string } => !!item.href);
   if (!items.length) return null;
   return (
     <div className="flex gap-2">
-      {items.map(({ href, icon: Icon, label }) => (
+      {items.map(({ href, icon: Icon, label, alone }) => (
         <a
           key={label}
           href={href}
@@ -72,7 +73,7 @@ function ShopLinks({ links }: { links: Links }) {
           className="flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full border border-glass-border bg-white/[0.03] px-3 text-sm font-semibold text-foreground/90 transition-colors hover:bg-white/[0.06]"
         >
           <Icon className="size-4 shrink-0 text-primary" />
-          <span className="truncate">{label}</span>
+          <span className="truncate">{items.length === 1 ? alone : label}</span>
         </a>
       ))}
     </div>
