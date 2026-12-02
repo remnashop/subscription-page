@@ -132,7 +132,7 @@ function Stages({ name, stage, onPick }: { name: string; stage: Stage; onPick: (
           >
             {i < at ? <Check className="size-4" /> : i + 1}
           </span>
-          <span className={`text-sm ${i === at ? "font-bold" : "text-muted-foreground"}`}>{t(`${key}Title`)}</span>
+          <span className={`text-base ${i === at ? "font-bold" : "text-muted-foreground"}`}>{t(`${key}Title`)}</span>
         </button>
       ))}
     </div>
