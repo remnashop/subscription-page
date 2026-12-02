@@ -1,6 +1,7 @@
 import { Ban, Clock, Gauge, Headset, RefreshCw, Send, UserRound, type LucideIcon } from "lucide-react";
 
 import type { Links } from "../lib/contacts";
+import { inactiveHint } from "../lib/card";
 import { useLang } from "../lib/i18n";
 import type { Subscription } from "../lib/panel";
 import { PulseButton } from "../ui/kit";
@@ -53,7 +54,7 @@ export function DesktopInactive({ sub, links }: { sub: Subscription; links: Link
         </span>
         <div className="flex flex-col gap-1">
           <h2 className="m-0 text-xl font-bold tracking-tight">{t(`${kind}Title`)}</h2>
-          <p className="m-0 text-sm text-muted-foreground">{t(`${kind}Hint`)}</p>
+          <p className="m-0 text-sm text-muted-foreground">{t(inactiveHint(kind, links.canBuy))}</p>
         </div>
       </div>
       <div className="flex flex-col gap-4 rounded-2xl bg-black/[0.22] p-5">

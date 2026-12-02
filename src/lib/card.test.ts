@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cardAlert, cardNotice, timeLeft, trafficRatio } from "./card";
+import { cardAlert, cardNotice, inactiveHint, timeLeft, trafficRatio } from "./card";
 import type { Subscription } from "./panel";
 
 const NOW = new Date("2026-12-01T12:00:00Z");
@@ -50,5 +50,13 @@ describe("card", () => {
     expect(cardNotice(sub({ userStatus: "DISABLED" }), NOW)).toBe("disabled");
     expect(cardAlert(sub({ userStatus: "DISABLED" }), NOW)).toBeNull();
     expect(cardNotice(sub({ expiresAt: "2099-12-31T00:00:00Z" }), NOW)).toBeNull();
+  });
+});
+
+describe("inactiveHint", () => {
+  it("says renewing is unavailable while the shop doesn't sell, except for a disabled one", () => {
+    expect(inactiveHint("expired", true)).toBe("expiredHint");
+    expect(inactiveHint("limited", false)).toBe("renewUnavailable");
+    expect(inactiveHint("disabled", false)).toBe("disabledHint");
   });
 });

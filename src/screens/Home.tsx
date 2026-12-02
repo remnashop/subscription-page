@@ -1,6 +1,7 @@
 import { Ban, Clock, Gauge, Headset, MonitorSmartphone, RefreshCw, Send, Unplug, UserRound } from "lucide-react";
 import { useState } from "react";
 
+import { inactiveHint } from "../lib/card";
 import type { Links } from "../lib/contacts";
 import { useLang } from "../lib/i18n";
 import { PLATFORM_KEYS, pick, type AppConfig, type PlatformKey, type Subscription } from "../lib/panel";
@@ -92,7 +93,7 @@ function Inactive({ sub, links }: { sub: Subscription; links: Links }) {
       <HeroArt icon={icon} tone={kind === "disabled" ? "primary" : "warning"} small />
       <div className="flex flex-col items-center gap-2 px-3 text-center">
         <span className="text-xl font-bold tracking-tight">{t(`${kind}Title`)}</span>
-        <span className="mx-auto max-w-64 text-sm text-muted-foreground">{t(`${kind}Hint`)}</span>
+        <span className="mx-auto max-w-64 text-sm text-muted-foreground">{t(inactiveHint(kind, links.canBuy))}</span>
       </div>
       <div className="flex flex-col gap-2">
         {renew && (

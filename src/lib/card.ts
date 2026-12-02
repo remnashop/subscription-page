@@ -81,3 +81,8 @@ export const NOTICE_HINT: Record<Notice, Hint> = {
   daysSoon: "keepUntil",
   trafficSoon: "keep",
 };
+
+/** The line under an inactive subscription's title: how to fix it, or that renewing can't now (the shop sells nothing). */
+export function inactiveHint(kind: "expired" | "limited" | "disabled", canBuy: boolean) {
+  return kind !== "disabled" && !canBuy ? "renewUnavailable" : (`${kind}Hint` as const);
+}
