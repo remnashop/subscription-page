@@ -23,10 +23,10 @@ function Screen({ children }: { children: React.ReactNode }) {
   return <div className="flex flex-1 flex-col gap-6 motion-safe:animate-step short:gap-4">{children}</div>;
 }
 
-// every step's buttons take at least the tallest step's room (three buttons and the guide link), so the art
-// stands at the same height on each
+// on a phone every step's buttons take at least the tallest step's room (three buttons and the guide link), so the
+// art stands at the same height on each; a computer's panel fits its step instead, or the last one is mostly empty
 function Bottom({ children }: { children: React.ReactNode }) {
-  return <div className="flex min-h-[244px] flex-col justify-end gap-2 tiny:min-h-0">{children}</div>;
+  return <div className="flex min-h-[244px] flex-col justify-end gap-2 tiny:min-h-0 lg:min-h-0">{children}</div>;
 }
 
 export function Title({ title, hint }: { title: string; hint: string }) {
