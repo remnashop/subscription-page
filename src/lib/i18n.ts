@@ -92,7 +92,7 @@ const EN = {
   stepWorks: "The VPN comes back on its own: nothing to change on your devices",
   stepSupport: "Write to support: they'll tell you why",
   stepRestored: "Once access is back, the VPN works on its own",
-  pickHint: "Pick the platform: the setup goes step by step",
+  pickHint: "Pick the platform: setup takes a couple of minutes",
   yourLink: "Your subscription link",
   loadError: "Couldn't load the setup guide. Reload the page.",
 };
@@ -203,7 +203,7 @@ const RU: Record<Key, string> & Record<string, string> = {
   stepWorks: "VPN заработает сам — на устройствах ничего менять не нужно",
   stepSupport: "Напишите в поддержку — там подскажут причину",
   stepRestored: "Когда доступ вернут, VPN заработает сам",
-  pickHint: "Выберите платформу — настройка пойдёт по шагам",
+  pickHint: "Выберите платформу — настройка займёт пару минут",
   yourLink: "Ваша ссылка на подписку",
   loadError: "Не удалось загрузить инструкцию. Обновите страницу.",
 };
