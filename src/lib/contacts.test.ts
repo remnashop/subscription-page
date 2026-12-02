@@ -12,6 +12,7 @@ describe("resolveLinks", () => {
       botUrl: "https://t.me/own",
       cabinetUrl: "https://cab.example",
       supportUrl: "https://own.example/help",
+      canBuy: true,
     });
     expect(resolveLinks({}, OPEN, "https://panel.example")).toMatchObject({ botUrl: "https://t.me/shop_bot", supportUrl: "https://t.me/help" });
     expect(resolveLinks({}, null, "https://panel.example").supportUrl).toBe("https://panel.example");
@@ -19,12 +20,13 @@ describe("resolveLinks", () => {
 
   it("a restricted shop keeps only support, even links set by hand", () => {
     const links = resolveLinks({ ...EXTRAS, botUrl: "https://t.me/own" }, { ...OPEN, serviceOpen: false, purchasesOpen: false });
-    expect(links).toEqual({ renewUrl: undefined, botUrl: undefined, cabinetUrl: undefined, supportUrl: "https://t.me/help" });
+    expect(links).toEqual({ renewUrl: undefined, botUrl: undefined, cabinetUrl: undefined, supportUrl: "https://t.me/help", canBuy: false });
   });
 
   it("payments off take away renewing only", () => {
     const links = resolveLinks(EXTRAS, { ...OPEN, purchasesOpen: false });
     expect(links.renewUrl).toBeUndefined();
+    expect(links.canBuy).toBe(false);
     expect(links.cabinetUrl).toBe("https://cab.example");
   });
 

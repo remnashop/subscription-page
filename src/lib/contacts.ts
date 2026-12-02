@@ -17,6 +17,8 @@ export interface Links {
   botUrl?: string;
   supportUrl?: string;
   cabinetUrl?: string;
+  // the shop sells now: false while it is restricted or its payments are off
+  canBuy: boolean;
 }
 
 const TIMEOUT_MS = 2000;
@@ -74,5 +76,6 @@ export function resolveLinks(extras: Extras, contacts: Contacts | null, panelSup
     botUrl: open ? (extras.botUrl ?? contacts?.botUrl) : undefined,
     cabinetUrl: open ? extras.cabinetUrl : undefined,
     supportUrl: extras.supportUrl ?? contacts?.supportUrl ?? absoluteUrl(panelSupportUrl),
+    canBuy: buying,
   };
 }

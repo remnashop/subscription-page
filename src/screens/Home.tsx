@@ -6,6 +6,7 @@ import { useLang } from "../lib/i18n";
 import { PLATFORM_KEYS, pick, type AppConfig, type PlatformKey, type Subscription } from "../lib/panel";
 import { GlassButton, HeroArt, PulseButton } from "../ui/kit";
 import { Header, LinkField, PanelIcon } from "./parts";
+import { DesktopInactive } from "./DesktopInactive";
 import { SubscriptionCard } from "./SubscriptionCard";
 import { Qr, Title } from "./Wizard";
 
@@ -81,8 +82,7 @@ function ShopLinks({ links }: { links: Links }) {
 }
 
 /** What a subscription that doesn't work says, and how to fix it. */
-// withLinks false: the cabinet and bot links stand elsewhere (on desktop, always under the link field)
-function Inactive({ sub, links, withLinks = true }: { sub: Subscription; links: Links; withLinks?: boolean }) {
+function Inactive({ sub, links }: { sub: Subscription; links: Links }) {
   const { t } = useLang();
   const kind = sub.userStatus === "LIMITED" ? "limited" : sub.userStatus === "DISABLED" ? "disabled" : "expired";
   const icon = { expired: Clock, limited: Gauge, disabled: Ban }[kind];
@@ -101,7 +101,7 @@ function Inactive({ sub, links, withLinks = true }: { sub: Subscription; links: 
             {t("renew")}
           </PulseButton>
         )}
-        {withLinks && <ShopLinks links={links} />}
+        <ShopLinks links={links} />
         {/* nothing else to do: support, big, besides the header's button */}
         {!renew && !links.cabinetUrl && !links.botUrl && links.supportUrl && (
           <GlassButton href={links.supportUrl}>
@@ -214,7 +214,7 @@ export function Home({
                 )}
               </>
             ) : (
-              <Inactive sub={sub} links={links} withLinks={false} />
+              <DesktopInactive sub={sub} links={links} />
             )}
           </section>
         </div>
