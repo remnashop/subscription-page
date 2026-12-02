@@ -33,6 +33,11 @@ describe("resolveLinks", () => {
   it("without word from the shop everything set stays", () => {
     expect(resolveLinks(EXTRAS, null).renewUrl).toBe("https://cab.example/purchase");
   });
+
+  it("renews in the bot when there is no renew link or cabinet", () => {
+    expect(resolveLinks({ botUrl: "https://t.me/own" }, null).renewUrl).toBe("https://t.me/own");
+    expect(resolveLinks({ botUrl: "https://t.me/own" }, { ...OPEN, purchasesOpen: false }).renewUrl).toBeUndefined();
+  });
 });
 
 describe("fetchContacts", () => {

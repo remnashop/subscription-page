@@ -66,14 +66,16 @@ export async function fetchContacts(cabinetUrl: string): Promise<Contacts | null
 
 /**
  * remnashop.json first, then the shop, then the panel config's support link. A shop that says it is closed
- * takes away what leads into it, whoever named the link: the bot, the cabinet, renewing.
+ * takes away what leads into it, whoever named the link: the bot, the cabinet, renewing. Without a renew link or a
+ * cabinet, renewing opens the bot.
  */
 export function resolveLinks(extras: Extras, contacts: Contacts | null, panelSupportUrl?: string): Links {
   const open = contacts?.serviceOpen ?? true;
   const buying = open && (contacts?.purchasesOpen ?? true);
+  const botUrl = open ? (extras.botUrl ?? contacts?.botUrl) : undefined;
   return {
-    renewUrl: buying ? extras.renewUrl : undefined,
-    botUrl: open ? (extras.botUrl ?? contacts?.botUrl) : undefined,
+    renewUrl: buying ? (extras.renewUrl ?? botUrl) : undefined,
+    botUrl,
     cabinetUrl: open ? extras.cabinetUrl : undefined,
     supportUrl: extras.supportUrl ?? contacts?.supportUrl ?? absoluteUrl(panelSupportUrl),
     canBuy: buying,
