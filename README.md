@@ -6,9 +6,9 @@ Tested with `remnawave/subscription-page` **8.0.1**.
 
 ## Install
 
-Either way, the subscription page needs its own domain: its files are served from `/assets` at the root.
+Both ways run the same stock backend with this page in front, so the page works the same; they differ in who keeps the two in step. Either way, the subscription page needs its own domain: its files are served from `/assets` at the root.
 
-**Image**: replace the image in your subscription page's compose file:
+**Image**: the stock image with this page built in, released as a pair that was tested together. Replace the image in your subscription page's compose file:
 
 ```yaml
 services:
@@ -27,6 +27,8 @@ services:
 ```
 
 Then `docker compose up -d`. Remove the line to go back to the stock page.
+
+Here the stock image's version is yours to keep: the page relies on what its backend hands over (the template's variables, the `/assets` route, the app config's format), so move to a newer stock version only once a release of this page says it was tested with it. Updates are manual too: download the new zip and replace the folder.
 
 ## Content
 
