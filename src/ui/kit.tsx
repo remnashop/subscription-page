@@ -48,6 +48,10 @@ export function IconButton({ label, onClick, href, children }: Action & { label:
   );
 }
 
+/** A link or action as a small accent pill, inside a step or a card: the app picker's chips' size. */
+export const LINK_CHIP =
+  "flex h-8 items-center gap-1.5 rounded-full border border-primary/35 bg-primary/15 px-3.5 text-sm font-medium text-primary transition-colors hover:bg-primary/20";
+
 export function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
