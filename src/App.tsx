@@ -29,10 +29,11 @@ export interface Boot {
 
 function Centered({ icon, title, hint }: { icon: typeof SearchX; title: string; hint: string }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-      <HeroArt icon={icon} tone="warning" />
+    // the wizard's order: the words on top, the art fills the room under them
+    <div className="flex flex-1 flex-col items-center gap-2 pt-5 text-center short:pt-1">
       <span className="text-xl font-bold">{title}</span>
       <span className="max-w-sm text-sm leading-relaxed text-muted-foreground">{hint}</span>
+      <HeroArt icon={icon} tone="warning" />
     </div>
   );
 }
