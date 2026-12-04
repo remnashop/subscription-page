@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 
 import { App, type Boot } from "./App";
 import { loadAppConfig, loadExtras, readSubscription } from "./lib/panel";
+import { routeLinksThroughTelegram } from "./lib/telegram";
 import "./styles.css";
 
 async function boot(): Promise<Boot> {
@@ -17,6 +18,8 @@ async function boot(): Promise<Boot> {
   }
   return { sub, config: loadAppConfig(), extras: loadExtras() };
 }
+
+routeLinksThroughTelegram();
 
 void boot().then((b) =>
   createRoot(document.getElementById("root")!).render(
