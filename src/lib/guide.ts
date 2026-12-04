@@ -1,4 +1,4 @@
-import type { PanelApp, PanelBlock, PanelButton, PlatformKey } from "./panel";
+import type { AppConfig, PanelApp, PanelBlock, PanelButton, PlatformKey } from "./panel";
 
 const SUBSCRIPTION_LINK = "{{SUBSCRIPTION_LINK}}";
 
@@ -42,6 +42,15 @@ export function addButton(blocks: PanelBlock[]): PanelButton | undefined {
 
 export function deepLink(template: string, subscriptionUrl: string): string {
   return template.split(SUBSCRIPTION_LINK).join(subscriptionUrl);
+}
+
+/** The app whose button builds exactly this link from this subscription, so a forged address opens nothing. */
+export function appBuilding(config: AppConfig, subscriptionUrl: string, link: string): PanelApp | undefined {
+  return Object.values(config.platforms)
+    .flatMap((p) => p?.apps ?? [])
+    .find((app) =>
+      app.blocks.some((block) => block.buttons.some((b) => b.type === "subscriptionLink" && deepLink(b.link, subscriptionUrl) === link)),
+    );
 }
 
 /** The featured app, else the remembered one, else the first. */

@@ -1,4 +1,4 @@
-import { CircleAlert, Headset, SearchX } from "lucide-react";
+import { CircleAlert, CircleFadingPlus, Headset, Plus, SearchX } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
@@ -12,9 +12,10 @@ import {
   type Appearance,
 } from "./lib/appearance";
 import { fetchContacts, rememberedContacts, resolveLinks, type Contacts } from "./lib/contacts";
-import { detectPlatform } from "./lib/guide";
+import { appBuilding, detectPlatform } from "./lib/guide";
 import { initialLang, LangContext, pluralTranslator, saveLang, translator } from "./lib/i18n";
 import type { AppConfig, Extras, PlatformKey, Subscription } from "./lib/panel";
+import { linkToOpen } from "./lib/telegram";
 import { Home } from "./screens/Home";
 import { Header } from "./screens/parts";
 import { Wizard } from "./screens/Wizard";
@@ -27,14 +28,14 @@ export interface Boot {
   extras: Promise<Extras>;
 }
 
-function Centered({ icon, title, hint, children }: { icon: typeof SearchX; title: string; hint: string; children?: ReactNode }) {
+function Centered({ icon, tone = "warning", title, hint, children }: { icon: typeof SearchX; tone?: "primary" | "warning"; title: string; hint: string; children?: ReactNode }) {
   return (
     // the art and the words as one block, a little above the middle
     <div className="flex flex-1 flex-col items-center pt-5 text-center short:pt-1">
       <div className="flex-[0.6]" />
       {/* a plain box, so the art keeps its own size instead of filling the room */}
       <div>
-        <HeroArt icon={icon} tone="warning" />
+        <HeroArt icon={icon} tone={tone} />
       </div>
       <div className="flex flex-col items-center gap-2 lg:mt-10">
         <span className="text-xl font-bold">{title}</span>
@@ -62,6 +63,7 @@ export function App({ boot }: { boot: Boot }) {
   const [lang, setLang] = useState("en");
   const [wizard, setWizard] = useState<{ platform: PlatformKey; here: boolean } | null>(null);
   const here = useMemo(() => detectPlatform(navigator.userAgent, navigator.maxTouchPoints), []);
+  const [toOpen] = useState(() => linkToOpen(location.hash));
 
   useEffect(() => {
     boot.config.then(
@@ -123,6 +125,7 @@ export function App({ boot }: { boot: Boot }) {
       </>
     );
 
+  const opening = toOpen && config && boot.sub ? appBuilding(config, boot.sub.subscriptionUrl, toOpen) : undefined;
   let body;
   if (!boot.sub)
     body = errorScreen(
@@ -138,6 +141,19 @@ export function App({ boot }: { boot: Boot }) {
     );
   else if (failed) body = errorScreen(CircleAlert, ctx.t("subscription"), ctx.t("loadError"));
   else if (!config || !look) body = null;
+  else if (toOpen && opening)
+    // sent here from a Mini App, which can't open an app: a tap opens it, browsers drop a scripted jump to an app scheme
+    body = (
+      <>
+        <Header config={brand(config, look)} onLang={cycleLang} />
+        <Centered icon={CircleFadingPlus} tone="primary" title={ctx.t("addTitle")} hint={ctx.t("addHint", { app: opening.name })}>
+          <PulseButton href={toOpen}>
+            <Plus className="size-5" />
+            {ctx.t("addTo", { app: opening.name })}
+          </PulseButton>
+        </Centered>
+      </>
+    );
   else if (wizard)
     body = <Wizard key={`${wizard.platform}-${wizard.here}`} config={brand(config, look)} sub={boot.sub} {...wizard} onExit={() => setWizard(null)} onLang={cycleLang} />;
   else

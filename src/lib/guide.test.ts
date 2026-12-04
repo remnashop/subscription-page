@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addButton, chooseApp, deepLink, detectPlatform, formatBytes, installLinks, splitBlocks } from "./guide";
+import { addButton, appBuilding, chooseApp, deepLink, detectPlatform, formatBytes, installLinks, splitBlocks } from "./guide";
 import type { PanelBlock, PanelButton } from "./panel";
 
 const button = (type: PanelButton["type"], link = "https://x.example"): PanelButton => ({ type, link, text: { en: link } });
@@ -63,5 +63,16 @@ describe("formatBytes", () => {
     expect(formatBytes(0, "en")).toBe("0 B");
     expect(formatBytes(0, "ru")).toBe("0 Б");
     expect(formatBytes(13_314_398_618, "en")).toBe("12.4 GB");
+  });
+});
+
+describe("appBuilding", () => {
+  const happ = { name: "Happ", blocks: [block(button("external"), button("subscriptionLink", "happ://add/{{SUBSCRIPTION_LINK}}"))] };
+  const config = { locales: ["en"], brandingSettings: { title: "" }, svgLibrary: {}, platforms: { android: { displayName: { en: "Android" }, apps: [happ] } } };
+
+  it("finds the app only for a link its button builds from this subscription", () => {
+    expect(appBuilding(config, "https://sub.example/abc", "happ://add/https://sub.example/abc")).toBe(happ);
+    expect(appBuilding(config, "https://sub.example/abc", "happ://add/https://evil.example/x")).toBeUndefined();
+    expect(appBuilding(config, "https://sub.example/abc", "https://x.example")).toBeUndefined();
   });
 });
