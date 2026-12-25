@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LangContext, pluralTranslator, translator } from "../lib/i18n";
-import type { AppConfig, PanelApp, PanelBlock, PanelButton, Subscription } from "../lib/panel";
+import type { AppConfig, PanelApp, PanelBlock, PanelButton, PlatformKey, Subscription } from "../lib/panel";
 import { Wizard } from "./Wizard";
 
 const button = (type: PanelButton["type"], text: string, link = "https://x.example"): PanelButton => ({ type, link, text: { ru: text } });
@@ -24,12 +24,12 @@ let host: HTMLDivElement;
 const onExit = vi.fn();
 const writeText = vi.fn().mockResolvedValue(undefined);
 
-function show(apps: PanelApp[], here = true) {
-  const config: AppConfig = { locales: ["ru"], brandingSettings: { title: "" }, svgLibrary: {}, platforms: { linux: { displayName: { ru: "Linux" }, apps } } };
+function show(apps: PanelApp[], here = true, platform: PlatformKey = "linux") {
+  const config: AppConfig = { locales: ["ru"], brandingSettings: { title: "" }, svgLibrary: {}, platforms: { [platform]: { displayName: { ru: "Linux" }, apps } } };
   act(() =>
     root.render(
       <LangContext.Provider value={{ lang: "ru", t: translator("ru"), tn: pluralTranslator("ru") }}>
-        <Wizard config={config} links={{ canBuy: true }} sub={SUB} platform="linux" here={here} onExit={onExit} onLang={() => undefined} />
+        <Wizard config={config} links={{ canBuy: true }} sub={SUB} platform={platform} here={here} onExit={onExit} onLang={() => undefined} />
       </LangContext.Provider>,
     ),
   );
@@ -152,6 +152,30 @@ describe("Wizard", () => {
     expect(hrefs().filter((h) => h?.startsWith("app:"))).toEqual([]);
     expect(host.textContent).toContain("Отсканируйте код в Long");
     expect(labelled("Скопировать ссылку")).toHaveLength(1);
+  });
+
+  it.each(["androidTV", "appleTV"] as const)("asks %s to scan nothing: it has no camera", (platform) => {
+    show([{ ...LONG, blocks: [block("Добавьте", open)] }], false, platform);
+    expect(host.textContent).toContain("Скопируйте ссылку и вставьте её в Long на телевизоре");
+    expect(host.textContent).not.toContain("Отсканируйте код в Long");
+    expect(host.querySelector(".lucide-tv")).not.toBeNull();
+    press("Скопировать ссылку");
+    expect(writeText).toHaveBeenCalledWith(SUB.subscriptionUrl);
+  });
+
+  it("keeps the shop's own text of a copy-only step for another device", () => {
+    show([{ ...LONG, blocks: [block("Сопряжение", button("copyButton", "Скопировать ссылку"))] }], false, "androidTV");
+    expect(host.textContent).toContain("Текст: Сопряжение");
+    expect(host.textContent).not.toContain("на телевизоре");
+  });
+
+  it("speaks of no code in the whole guide, which shows none", () => {
+    show([{ ...LONG, blocks: [block("Установите", store)] }], false);
+    press("Дальше");
+    expect(host.textContent).toContain("Отсканируйте код в Long");
+    expect(host.querySelector(".lucide-tv")).toBeNull();
+    press("Вся инструкция");
+    expect(host.textContent).not.toContain("Отсканируйте код");
   });
 
   it("returns from the whole guide to the same step", () => {

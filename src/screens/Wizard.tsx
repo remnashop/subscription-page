@@ -1,4 +1,4 @@
-import { ArrowRight, Check, CircleCheck, CircleFadingPlus, CloudUpload, Copy, ExternalLink, ListChecks, Plus } from "lucide-react";
+import { ArrowRight, Check, CircleCheck, CircleFadingPlus, CloudUpload, Copy, ExternalLink, ListChecks, Plus, Tv } from "lucide-react";
 import QRCode from "qrcode";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -253,12 +253,17 @@ export function Wizard({
     app.blocks,
     {
       title: { [lang]: t("addTitle") },
-      description: { [lang]: t("addHintCopy", { app: app.name }) },
+      // another device: the step has its own hint, the whole guide shows no code to speak of
+      description: here ? { [lang]: t("addHintCopy", { app: app.name }) } : {},
       buttons: [{ type: "copyButton", link: "", text: { [lang]: t("copyLink") } }],
     },
     { title: { [lang]: t("doneTitle") }, description: { [lang]: t("doneHint", { app: app.name }) }, buttons: [] },
   );
   const step = steps[at];
+  const adding = step.kind === "add" && !here;
+  // a TV has no camera: no code for it to scan
+  const tv = platform === "androidTV" || platform === "appleTV";
+  const scans = adding && !tv;
   const last = at === steps.length - 1;
   const open = (index: number) => {
     setAt(index);
@@ -290,11 +295,13 @@ export function Wizard({
   } else {
     const { kind, installs, block, external } = step;
     const own = ownText(block, lang);
+    // the text beside an app link speaks of a button another device doesn't get; beside a copy button alone it still holds
+    const addHint = !step.deepLinks.length && own.trim() ? own : t(tv ? "addHintTv" : "addHintOther", { app: app.name });
     // the guide speaks to the device being set up: on another one its buttons aren't here
     const text =
       here || kind === "text"
         ? own
-        : [kind === "install" && own, (kind === "install" || installs) && t("appHintOther", { app: app.name }), kind === "add" && t("addHintOther", { app: app.name })]
+        : [kind === "install" && own, (kind === "install" || installs) && t("appHintOther", { app: app.name }), kind === "add" && addHint]
             .filter(Boolean)
             .join("\n\n");
     const svg = block.svgIconKey ? config.svgLibrary[block.svgIconKey] : undefined;
@@ -308,16 +315,16 @@ export function Wizard({
           <h1 className="m-0 text-xl font-bold tracking-tight wrap-anywhere">{pick(block.title, lang)}</h1>
           <p className={`m-0 ${TEXT}`}>{text}</p>
         </div>
-        {kind === "add" && !here ? (
+        {scans ? (
           <div key={`art-${at}`} className={`${ART} ${CODE} motion-safe:animate-step`}>
             <Qr value={sub.subscriptionUrl} />
           </div>
         ) : (
           <div key={`art-${at}`} className={`${ART} ${ICON} motion-safe:animate-step`}>
             <HeroArt
-              icon={finished ? CircleCheck : STEP_ICON[kind]}
+              icon={finished ? CircleCheck : adding ? Tv : STEP_ICON[kind]}
               tone={finished ? "success" : "primary"}
-              mark={!finished && svg ? <PanelIcon svg={svg} className="size-12" /> : undefined}
+              mark={!finished && !adding && svg ? <PanelIcon svg={svg} className="size-12" /> : undefined}
               tight
             />
           </div>
@@ -370,7 +377,7 @@ export function Wizard({
             onPick={open}
           />
           {/* the add step shows the subscription's own QR: one code on screen */}
-          {!(view === "step" && step.kind === "add" && !here) && (
+          {!(view === "step" && scans) && (
             <div className="glass-panel flex items-center gap-5 rounded-card p-5">
               <Qr value={window.location.href} size="size-28" />
               <div className="flex flex-1 flex-col gap-1.5">
