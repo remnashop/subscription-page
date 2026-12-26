@@ -23,7 +23,9 @@ function DeviceTiles({ config, onPick, wide = false }: { config: AppConfig; onPi
   const { t, lang } = useLang();
   const [showAll, setShowAll] = useState(false);
   const platforms = TILE_ORDER.filter((key) => available(config).includes(key));
-  const shown = platforms.filter((key) => showAll || MAIN_PLATFORMS.includes(key));
+  const main = platforms.filter((key) => MAIN_PLATFORMS.includes(key));
+  // only TVs or Linux in the guide: no empty grid above the button
+  const shown = showAll || !main.length ? platforms : main;
   return (
     <div className={`flex w-full flex-col gap-5 ${wide ? "" : "flex-1 justify-center short:gap-3"}`}>
       {/* beside the QR the four main ones fill a row; the rest follow on demand */}
